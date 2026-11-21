@@ -343,11 +343,45 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <header><h1 id="form-title">Новая оценка</h1></header>
 <main>
 <div>
-<label class="label" for="model">Модель</label>
+<span class="label" id="kind-l">Что оцениваем</span>
+<div class="seg seg2" role="group" aria-labelledby="kind-l" data-group="kind">
+<button class="opt" type="button" data-v="phone" aria-pressed="true"><span data-icon="phone"></span>Телефон, планшет</button>
+<button class="opt" type="button" data-v="laptop">Ноутбук</button>
+</div>
+</div>
+<div>
+<label class="label" for="model" id="model-l">Модель</label>
 <div class="input"><input id="model" autocomplete="off" placeholder="Например, iPhone 15 Pro"></div>
 </div>
+<div id="laptop-box" class="hidden">
+<label class="label" for="gpu">Видеокарта</label>
+<div class="input"><input id="gpu" autocomplete="off" placeholder="Например, RTX 3050. Пусто — встроенная"></div>
+<div class="chips" role="group" aria-label="Видеокарта" style="margin-top:8px">
+<button class="opt" type="button" data-gpu="">Встроенная</button>
+<button class="opt" type="button" data-gpu="RTX 2050">RTX 2050</button>
+<button class="opt" type="button" data-gpu="RTX 3050">RTX 3050</button>
+<button class="opt" type="button" data-gpu="RTX 4050">RTX 4050</button>
+<button class="opt" type="button" data-gpu="RTX 4060">RTX 4060</button>
+<button class="opt" type="button" data-gpu="GTX 1650">GTX 1650</button>
+</div>
+<span class="label" id="ram-l" style="margin-top:14px">Оперативная память, ГБ</span>
+<div class="seg" role="group" aria-labelledby="ram-l" data-group="ram">
+<button class="opt" type="button" data-v="8">8</button>
+<button class="opt" type="button" data-v="16" aria-pressed="true">16</button>
+<button class="opt" type="button" data-v="24">24</button>
+<button class="opt" type="button" data-v="32">32</button>
+<button class="opt" type="button" data-v="">Не знаю</button>
+</div>
+<span class="label" id="ssd-l" style="margin-top:14px">SSD</span>
+<div class="seg" role="group" aria-labelledby="ssd-l" data-group="ssd">
+<button class="opt" type="button" data-v="256">256</button>
+<button class="opt" type="button" data-v="512" aria-pressed="true">512</button>
+<button class="opt" type="button" data-v="1024">1 ТБ</button>
+<button class="opt" type="button" data-v="">Не знаю</button>
+</div>
+</div>
 <button class="strip okstrip hidden" id="resume" type="button" style="border:0;width:100%;cursor:pointer;text-align:left"><span id="resume-t"></span><b>Открыть</b></button>
-<div>
+<div id="storage-box">
 <span class="label" id="storage-l">Память, ГБ</span>
 <div class="seg" role="group" aria-labelledby="storage-l" data-group="storage">
 <button class="opt" type="button" data-v="64">64</button>
@@ -395,6 +429,18 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <button class="opt" type="button" data-defect="speaker">Динамик</button>
 <button class="opt" type="button" data-defect="battery">Аккумулятор менялся</button>
 <button class="opt" type="button" data-defect="cosmetic">Царапины</button>
+</div>
+</div>
+<div id="laptop-def-box" class="hidden">
+<span class="label" id="ldef-l">Комплект и дефекты</span>
+<div class="chips" role="group" aria-labelledby="ldef-l">
+<button class="opt" type="button" data-ldefect="laptop_screen">Экран</button>
+<button class="opt" type="button" data-ldefect="laptop_keyboard">Клавиатура</button>
+<button class="opt" type="button" data-ldefect="touchpad_issue">Тачпад</button>
+<button class="opt" type="button" data-ldefect="hinge_body">Корпус, петли</button>
+<button class="opt" type="button" data-ldefect="weak_battery">Слабая батарея</button>
+<button class="opt" type="button" data-ldefect="overheating">Перегрев</button>
+<button class="opt" type="button" data-ldefect="cosmetic">Царапины</button>
 </div>
 </div>
 <div class="err" id="form-err" role="alert"></div>
@@ -516,7 +562,15 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   var params = new URLSearchParams(location.search);
   var API = (params.get("api") || (window.PRICEPILOT_CONFIG || {}).api || "").replace(/\/+$/, "");
   var initData = tg ? tg.initData : "";
-  var state = { mode: "purchase", storage: "256", condition: "excellent", sim: "physical_sim_present", box: false, defects: {} };
+  var state = { mode: "purchase", storage: "256", condition: "excellent", sim: "physical_sim_present", box: false, defects: {},
+                kind: "phone", ram: "16", ssd: "512", ldefects: {} };
+  // "RTX 3050 Ti" -> "rtx3050ti"; empty -> integrated graphics.
+  function gpuCode(text) {
+    var t = (text || "").toLowerCase().replace(/geforce|nvidia|radeon|amd/g, "").replace(/\s+/g, "");
+    if (!t || /встро|интегр|integrated|uhd|iris/.test(t)) return "integrated";
+    var m = t.match(/^(rtx|gtx)(\d{4})(ti|super)?$/) || t.match(/^(mx)(\d{3})()$/) || t.match(/^(rx)(\d{3,4})(m|s|xt)?$/);
+    return m ? m[1] + m[2] + (m[3] || "") : null;
+  }
   function simRelevant(text) {
     var t = (text || "").toLowerCase();
     if (/(iphone|айфон)\s*air/.test(t)) return true;
@@ -537,14 +591,20 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   }
   function updateModelDependent() {
     var text = $("model").value;
+    var laptop = state.kind === "laptop";
+    $("model-l").textContent = laptop ? "Процессор или MacBook" : "Модель";
+    $("model").placeholder = laptop ? "Например, i5 12450H или MacBook Air M2" : "Например, iPhone 15 Pro";
+    $("laptop-box").classList.toggle("hidden", !laptop);
+    $("storage-box").classList.toggle("hidden", laptop);
     $("sale-kind").classList.toggle("hidden", state.mode !== "sale");
     $("condition-box").classList.toggle("hidden", state.mode === "sale" && state.condition === "new");
     document.querySelector('[data-group="condition"] [data-v="new"]').classList.toggle("hidden", state.mode === "sale");
-    $("sim-box").classList.toggle("hidden", !simRelevant(text));
-    // Samsung and others do not show battery health; the slider is for Apple only.
-    $("battery-box").classList.toggle("hidden", state.condition === "new" || !isApple(text));
+    $("sim-box").classList.toggle("hidden", laptop || !simRelevant(text));
+    // Samsung and others do not show battery health; the slider is for Apple phones only.
+    $("battery-box").classList.toggle("hidden", laptop || state.condition === "new" || !isApple(text));
     // Sealed new device: box is implied, defects are impossible.
-    $("kit-box").classList.toggle("hidden", state.condition === "new");
+    $("kit-box").classList.toggle("hidden", laptop || state.condition === "new");
+    $("laptop-def-box").classList.toggle("hidden", !laptop || state.condition === "new");
     $("def-faceid").classList.toggle("hidden", !isIphone(text));
   }
 
@@ -598,6 +658,17 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       button.setAttribute("aria-pressed", String(on));
       if (button.dataset.toggle) state.box = on; else state.defects[button.dataset.defect] = on;
     });
+  });
+  document.querySelectorAll("[data-ldefect]").forEach(function (button) {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", function () {
+      var on = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(on));
+      state.ldefects[button.dataset.ldefect] = on;
+    });
+  });
+  document.querySelectorAll("[data-gpu]").forEach(function (button) {
+    button.addEventListener("click", function () { $("gpu").value = button.dataset.gpu; });
   });
   $("battery").addEventListener("input", function () { $("battery-v").textContent = this.value + "%"; });
   $("model").addEventListener("input", updateModelDependent);
@@ -662,6 +733,18 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (query.length < 2) { err($("form-err"), ERRORS.query_required); $("model").focus(); return; }
     if (!API) { err($("form-err"), "Не задан адрес бота. Откройте приложение кнопкой из бота."); return; }
     err($("form-err"), "");
+    if (state.kind === "laptop") {
+      var gpu = /macbook|макбук/i.test(query) ? "integrated" : gpuCode($("gpu").value);
+      if (!gpu) { err($("form-err"), "Видеокарта не распознана. Например: RTX 3050, GTX 1650, MX 330 или пусто — встроенная."); return; }
+      submit({
+        device_type: "laptop", query: query, laptop_gpu: gpu,
+        laptop_ram: state.ram ? Number(state.ram) : null, laptop_ssd: state.ssd ? Number(state.ssd) : null,
+        condition: state.condition === "new" && state.mode !== "sale" ? "new" : state.condition,
+        defects: state.condition === "new" ? [] : Object.keys(state.ldefects).filter(function (k) { return state.ldefects[k]; }),
+        box: false, mode: state.mode
+      }, $("go"), $("form-err"));
+      return;
+    }
     var item = {
       query: query, storage_gb: Number(state.storage), condition: state.condition,
       battery: state.condition === "new" || !isApple(query) ? null : Number($("battery").value), box: state.condition === "new" ? true : state.box,
@@ -678,7 +761,11 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     api("/api/appraisals", { method: "POST", body: JSON.stringify({ init_data: initData, item: item }) }).then(function (data) {
       button.disabled = false;
       if (!data.job_id) { err(errBox, ERRORS[data.error] || "Не удалось начать оценку."); haptic("error"); return; }
-      var label = item.query + " " + storageText(item.storage_gb);
+      var label = item.device_type === "laptop"
+        ? [item.query, item.laptop_gpu === "integrated" ? "встроенная графика" : item.laptop_gpu.toUpperCase(),
+           item.laptop_ram ? item.laptop_ram + " ГБ" : "", item.laptop_ssd ? "SSD " + storageText(item.laptop_ssd) : ""]
+            .filter(Boolean).join(" · ")
+        : item.query + " " + storageText(item.storage_gb);
       currentJob = { id: data.job_id, ts: Date.now(), label: label, sub: describe(item), mode: item.mode };
       saveJob(currentJob);
       openJob(currentJob);
@@ -893,6 +980,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (block.reason === "national_coverage_incomplete") return "не подтверждён минимум по всем городам";
     if (["olx_automation_or_access_block", "olx_access_block_cooldown", "http_403_or_antibot"].includes(block.reason)) return "OLX ограничил доступ";
     if (block.reason === "olx_no_exact_recent_offers") return "нет свежих предложений этой конфигурации";
+    if (block.reason === "not_used_for_laptops") return "не используется для ноутбуков";
     if (/configuration_not_indexable$/.test(block.reason || "")) return "модель не распознана";
     return sourceIssue[block.status] || "";
   }
