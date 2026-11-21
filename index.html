@@ -893,6 +893,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (block.reason === "national_coverage_incomplete") return "не подтверждён минимум по всем городам";
     if (["olx_automation_or_access_block", "olx_access_block_cooldown", "http_403_or_antibot"].includes(block.reason)) return "OLX ограничил доступ";
     if (block.reason === "olx_no_exact_recent_offers") return "нет свежих предложений этой конфигурации";
+    if (/configuration_not_indexable$/.test(block.reason || "")) return "модель не распознана";
     return sourceIssue[block.status] || "";
   }
   function safeSourceUrl(url) {
@@ -1000,7 +1001,9 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     var showMaximum = !saleMode && !p.withheld && !!p.maximum;
     var marketWarning = $("res-market-warning");
     marketWarning.classList.toggle("hidden", saleMode || !r.market_warning);
-    marketWarning.textContent = r.market_warning_reason === "insufficient_sellers"
+    marketWarning.textContent = r.market_warning_reason === "model_not_recognized"
+      ? "Не удалось распознать модель. Проверьте название, например: Galaxy Tab A9 128, iPhone 15 Pro 256."
+      : r.market_warning_reason === "insufficient_sellers"
       ? "Независимых предложений слишком мало. Надёжность низкая: проверьте рынок вручную перед закупом."
       : "Часть рынка не ответила. Надёжность низкая: проверьте рынок вручную, прежде чем принимать решение о закупе.";
     $("hero").classList.toggle("hidden", !showRecommended && !showMaximum);
