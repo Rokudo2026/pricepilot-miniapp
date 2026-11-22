@@ -432,15 +432,19 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 </div>
 </div>
 <div id="laptop-def-box" class="hidden">
-<span class="label" id="ldef-l">Комплект и дефекты</span>
+<span class="label" id="ldef-l">Дефекты</span>
 <div class="chips" role="group" aria-labelledby="ldef-l">
-<button class="opt" type="button" data-ldefect="laptop_screen">Экран</button>
-<button class="opt" type="button" data-ldefect="laptop_keyboard">Клавиатура</button>
-<button class="opt" type="button" data-ldefect="touchpad_issue">Тачпад</button>
+<button class="opt" type="button" data-ldefect="cosmetic">Царапины, потёртые клавиши</button>
 <button class="opt" type="button" data-ldefect="hinge_body">Корпус, петли</button>
 <button class="opt" type="button" data-ldefect="weak_battery">Слабая батарея</button>
-<button class="opt" type="button" data-ldefect="overheating">Перегрев</button>
-<button class="opt" type="button" data-ldefect="cosmetic">Царапины</button>
+</div>
+<span class="label" id="lrej-l" style="margin-top:14px">Не принимаем</span>
+<div class="chips" role="group" aria-labelledby="lrej-l">
+<button class="opt" type="button" data-ldefect="laptop_screen">Пятна, пиксели, полосы на экране</button>
+<button class="opt" type="button" data-ldefect="laptop_keyboard">Не работают клавиши</button>
+<button class="opt" type="button" data-ldefect="touchpad_issue">Не работает тачпад</button>
+<button class="opt" type="button" data-ldefect="overheating">Перегрев, выключается</button>
+<button class="opt" type="button" data-ldefect="battery_dead">Батарея не держит</button>
 </div>
 </div>
 <div class="err" id="form-err" role="alert"></div>
@@ -981,6 +985,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (["olx_automation_or_access_block", "olx_access_block_cooldown", "http_403_or_antibot"].includes(block.reason)) return "OLX ограничил доступ";
     if (block.reason === "olx_no_exact_recent_offers") return "нет свежих предложений этой конфигурации";
     if (block.reason === "not_used_for_laptops") return "не используется для ноутбуков";
+    if (block.reason === "macbook_not_accepted") return "MacBook 2019 года и старше не принимаем";
     if (/configuration_not_indexable$/.test(block.reason || "")) return "модель не распознана";
     return sourceIssue[block.status] || "";
   }
