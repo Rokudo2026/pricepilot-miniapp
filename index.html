@@ -344,9 +344,10 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <main>
 <div>
 <span class="label" id="kind-l">Что оцениваем</span>
-<div class="seg seg2" role="group" aria-labelledby="kind-l" data-group="kind">
-<button class="opt" type="button" data-v="phone" aria-pressed="true"><span data-icon="phone"></span>Телефон, планшет</button>
+<div class="seg" role="group" aria-labelledby="kind-l" data-group="kind">
+<button class="opt" type="button" data-v="phone" aria-pressed="true">Телефон, планшет</button>
 <button class="opt" type="button" data-v="laptop">Ноутбук</button>
+<button class="opt" type="button" data-v="tv">Телевизор</button>
 </div>
 </div>
 <div>
@@ -429,6 +430,18 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <button class="opt" type="button" data-defect="speaker">Динамик</button>
 <button class="opt" type="button" data-defect="battery">Аккумулятор менялся</button>
 <button class="opt" type="button" data-defect="cosmetic">Царапины</button>
+</div>
+</div>
+<div id="tv-box" class="hidden">
+<span class="label" id="tvkit-l">Комплект</span>
+<div class="chips" role="group" aria-labelledby="tvkit-l">
+<button class="opt" type="button" data-tvflag="no_stand">Нет ножек</button>
+<button class="opt" type="button" data-tvflag="no_remote">Нет пульта</button>
+<button class="opt" type="button" data-tvflag="no_box">Нет коробки</button>
+</div>
+<span class="label" id="tvdef-l" style="margin-top:14px">Не принимаем</span>
+<div class="chips" role="group" aria-labelledby="tvdef-l">
+<button class="opt" type="button" data-tvflag="tv_defect">Есть дефект (экран, не включается и т.п.)</button>
 </div>
 </div>
 <div id="laptop-def-box" class="hidden">
@@ -567,7 +580,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   var API = (params.get("api") || (window.PRICEPILOT_CONFIG || {}).api || "").replace(/\/+$/, "");
   var initData = tg ? tg.initData : "";
   var state = { mode: "purchase", storage: "256", condition: "excellent", sim: "physical_sim_present", box: false, defects: {},
-                kind: "phone", ram: "16", ssd: "512", ldefects: {} };
+                kind: "phone", ram: "16", ssd: "512", ldefects: {}, tvflags: {} };
   // "RTX 3050 Ti" -> "rtx3050ti"; empty -> integrated graphics.
   function gpuCode(text) {
     var t = (text || "").toLowerCase().replace(/geforce|nvidia|radeon|amd/g, "").replace(/\s+/g, "");
@@ -595,20 +608,26 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   }
   function updateModelDependent() {
     var text = $("model").value;
+    var tv = state.kind === "tv";
     var laptop = state.kind === "laptop";
-    $("model-l").textContent = laptop ? "Процессор или MacBook" : "Модель";
-    $("model").placeholder = laptop ? "Например, i5 12450H или MacBook Air M2" : "Например, iPhone 15 Pro";
+    $("model-l").textContent = laptop ? "Процессор или MacBook" : tv ? "Марка и модель с наклейки" : "Модель";
+    $("model").placeholder = laptop ? "Например, i5 12450H или MacBook Air M2"
+      : tv ? "Например, Samsung UE50AU7100UXCE" : "Например, iPhone 15 Pro";
     $("laptop-box").classList.toggle("hidden", !laptop);
+    $("tv-box").classList.toggle("hidden", !tv);
+    // Phones' memory, SIM, battery and kit; TVs and laptops have their own.
+    laptop = laptop || tv;
     $("storage-box").classList.toggle("hidden", laptop);
     $("sale-kind").classList.toggle("hidden", state.mode !== "sale");
     $("condition-box").classList.toggle("hidden", state.mode === "sale" && state.condition === "new");
-    document.querySelector('[data-group="condition"] [data-v="new"]').classList.toggle("hidden", state.mode === "sale");
+    document.querySelector('[data-group="condition"] [data-v="new"]').classList.toggle("hidden", state.mode === "sale" || tv);
+    document.querySelector('[data-group="condition"] [data-v="fair"]').classList.toggle("hidden", tv);
     $("sim-box").classList.toggle("hidden", laptop || !simRelevant(text));
     // Samsung and others do not show battery health; the slider is for Apple phones only.
     $("battery-box").classList.toggle("hidden", laptop || state.condition === "new" || !isApple(text));
     // Sealed new device: box is implied, defects are impossible.
     $("kit-box").classList.toggle("hidden", laptop || state.condition === "new");
-    $("laptop-def-box").classList.toggle("hidden", !laptop || state.condition === "new");
+    $("laptop-def-box").classList.toggle("hidden", state.kind !== "laptop" || state.condition === "new");
     $("def-faceid").classList.toggle("hidden", !isIphone(text));
   }
 
@@ -669,6 +688,14 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       state.ldefects[button.dataset.ldefect] = on;
+    });
+  });
+  document.querySelectorAll("[data-tvflag]").forEach(function (button) {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", function () {
+      var on = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(on));
+      state.tvflags[button.dataset.tvflag] = on;
     });
   });
   document.querySelectorAll("[data-gpu]").forEach(function (button) {
@@ -737,6 +764,14 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (query.length < 2) { err($("form-err"), ERRORS.query_required); $("model").focus(); return; }
     if (!API) { err($("form-err"), "Не задан адрес бота. Откройте приложение кнопкой из бота."); return; }
     err($("form-err"), "");
+    if (state.kind === "tv") {
+      submit({
+        device_type: "tv", query: query, condition: state.condition === "new" ? "excellent" : state.condition,
+        no_stand: !!state.tvflags.no_stand, no_remote: !!state.tvflags.no_remote, no_box: !!state.tvflags.no_box,
+        tv_defect: !!state.tvflags.tv_defect, mode: state.mode
+      }, $("go"), $("form-err"));
+      return;
+    }
     if (state.kind === "laptop") {
       var gpu = /macbook|макбук/i.test(query) ? "integrated" : gpuCode($("gpu").value);
       if (!gpu) { err($("form-err"), "Видеокарта не распознана. Например: RTX 3050, GTX 1650, MX 330 или пусто — встроенная."); return; }
@@ -765,7 +800,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     api("/api/appraisals", { method: "POST", body: JSON.stringify({ init_data: initData, item: item }) }).then(function (data) {
       button.disabled = false;
       if (!data.job_id) { err(errBox, ERRORS[data.error] || "Не удалось начать оценку."); haptic("error"); return; }
-      var label = item.device_type === "laptop"
+      var label = item.device_type === "tv" ? item.query : item.device_type === "laptop"
         ? [item.query, item.laptop_gpu === "integrated" ? "встроенная графика" : item.laptop_gpu.toUpperCase(),
            item.laptop_ram ? item.laptop_ram + " ГБ" : "", item.laptop_ssd ? "SSD " + storageText(item.laptop_ssd) : ""]
             .filter(Boolean).join(" · ")
@@ -810,7 +845,13 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     var parts = [cond];
     if (item.battery) parts.push("АКБ " + item.battery + "%");
     if (item.sim_variant) parts.push(item.sim_variant === "esim_only" ? "только eSIM" : "SIM-слот");
-    if (item.condition !== "new") parts.push(item.box ? "с коробкой" : "без коробки");
+    if (item.device_type === "tv") {
+      if (item.no_stand) parts.push("нет ножек");
+      if (item.no_remote) parts.push("нет пульта");
+      if (item.no_box) parts.push("нет коробки");
+      return parts.join(" · ");
+    }
+    if (item.condition !== "new" && item.device_type !== "laptop") parts.push(item.box ? "с коробкой" : "без коробки");
     return parts.join(" · ");
   }
 
