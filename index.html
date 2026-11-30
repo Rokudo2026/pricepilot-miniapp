@@ -345,7 +345,8 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <div>
 <span class="label" id="kind-l">Что оцениваем</span>
 <div class="seg" role="group" aria-labelledby="kind-l" data-group="kind">
-<button class="opt" type="button" data-v="phone" aria-pressed="true">Телефон, планшет</button>
+<button class="opt" type="button" data-v="phone" aria-pressed="true">Телефон</button>
+<button class="opt" type="button" data-v="tablet">Планшет</button>
 <button class="opt" type="button" data-v="laptop">Ноутбук</button>
 <button class="opt" type="button" data-v="tv">Телевизор</button>
 </div>
@@ -397,6 +398,14 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <div class="seg seg2" role="group" aria-labelledby="sim-l" data-group="sim">
 <button class="opt" type="button" data-v="physical_sim_present" aria-pressed="true">Есть слот SIM</button>
 <button class="opt" type="button" data-v="esim_only">Только eSIM</button>
+</div>
+</div>
+<div id="tablet-box" class="hidden">
+<span class="label" id="tconn-l">Связь</span>
+<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-labelledby="tconn-l" data-group="tconn">
+<button class="opt" type="button" data-v="wifi">Wi-Fi</button>
+<button class="opt" type="button" data-v="cellular">Wi-Fi + SIM</button>
+<button class="opt" type="button" data-v="" aria-pressed="true">Не знаю</button>
 </div>
 </div>
 <div id="sale-kind" class="hidden">
@@ -580,7 +589,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   var API = (params.get("api") || (window.PRICEPILOT_CONFIG || {}).api || "").replace(/\/+$/, "");
   var initData = tg ? tg.initData : "";
   var state = { mode: "purchase", storage: "256", condition: "excellent", sim: "physical_sim_present", box: false, defects: {},
-                kind: "phone", ram: "16", ssd: "512", ldefects: {}, tvflags: {} };
+                kind: "phone", tconn: "", ram: "16", ssd: "512", ldefects: {}, tvflags: {} };
   // "RTX 3050 Ti" -> "rtx3050ti"; empty -> integrated graphics.
   function gpuCode(text) {
     var t = (text || "").toLowerCase().replace(/geforce|nvidia|radeon|amd/g, "").replace(/\s+/g, "");
@@ -610,11 +619,15 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     var text = $("model").value;
     var tv = state.kind === "tv";
     var laptop = state.kind === "laptop";
+    var tablet = state.kind === "tablet";
     $("model-l").textContent = laptop ? "Процессор или MacBook" : tv ? "Марка и модель с наклейки" : "Модель";
     $("model").placeholder = laptop ? "Например, i5 12450H или MacBook Air M2"
-      : tv ? "Например, Samsung UE50AU7100UXCE" : "Например, iPhone 15 Pro";
+      : tv ? "Например, Samsung UE50AU7100UXCE"
+      : tablet ? "Например, iPad Air M2 11 или Galaxy Tab S9 FE" : "Например, iPhone 15 Pro";
     $("laptop-box").classList.toggle("hidden", !laptop);
     $("tv-box").classList.toggle("hidden", !tv);
+    // Tablets: Wi-Fi or SIM instead of the phone's SIM/eSIM; no battery health.
+    $("tablet-box").classList.toggle("hidden", !tablet || state.condition === "new" && state.mode === "sale");
     // Phones' memory, SIM, battery and kit; TVs and laptops have their own.
     laptop = laptop || tv;
     $("storage-box").classList.toggle("hidden", laptop);
@@ -622,13 +635,13 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("condition-box").classList.toggle("hidden", state.mode === "sale" && state.condition === "new");
     document.querySelector('[data-group="condition"] [data-v="new"]').classList.toggle("hidden", state.mode === "sale" || tv);
     document.querySelector('[data-group="condition"] [data-v="fair"]').classList.toggle("hidden", tv);
-    $("sim-box").classList.toggle("hidden", laptop || !simRelevant(text));
+    $("sim-box").classList.toggle("hidden", laptop || tablet || !simRelevant(text));
     // Samsung and others do not show battery health; the slider is for Apple phones only.
-    $("battery-box").classList.toggle("hidden", laptop || state.condition === "new" || !isApple(text));
+    $("battery-box").classList.toggle("hidden", laptop || tablet || state.condition === "new" || !isApple(text));
     // Sealed new device: box is implied, defects are impossible.
     $("kit-box").classList.toggle("hidden", laptop || state.condition === "new");
     $("laptop-def-box").classList.toggle("hidden", state.kind !== "laptop" || state.condition === "new");
-    $("def-faceid").classList.toggle("hidden", !isIphone(text));
+    $("def-faceid").classList.toggle("hidden", tablet || !isIphone(text));
   }
 
   function $(id) { return document.getElementById(id); }
@@ -784,13 +797,15 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       }, $("go"), $("form-err"));
       return;
     }
+    var tablet = state.kind === "tablet";
     var item = {
       query: query, storage_gb: Number(state.storage), condition: state.condition,
-      battery: state.condition === "new" || !isApple(query) ? null : Number($("battery").value), box: state.condition === "new" ? true : state.box,
-      defects: state.condition === "new" ? [] : Object.keys(state.defects).filter(function (k) { return state.defects[k] && (k !== "face_id" || isIphone(query)); }),
-      sim_variant: simRelevant(query) ? state.sim : null,
+      battery: tablet || state.condition === "new" || !isApple(query) ? null : Number($("battery").value), box: state.condition === "new" ? true : state.box,
+      defects: state.condition === "new" ? [] : Object.keys(state.defects).filter(function (k) { return state.defects[k] && (k !== "face_id" || (!tablet && isIphone(query))); }),
+      sim_variant: !tablet && simRelevant(query) ? state.sim : null,
       mode: state.mode
     };
+    if (tablet) { item.device_type = "tablet"; item.tablet_connectivity = state.tconn || null; }
     submit(item, $("go"), $("form-err"));
   });
 
@@ -845,6 +860,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     var parts = [cond];
     if (item.battery) parts.push("АКБ " + item.battery + "%");
     if (item.sim_variant) parts.push(item.sim_variant === "esim_only" ? "только eSIM" : "SIM-слот");
+    if (item.tablet_connectivity) parts.push(item.tablet_connectivity === "cellular" ? "Wi-Fi + SIM" : "Wi-Fi");
     if (item.device_type === "tv") {
       if (item.no_stand) parts.push("нет ножек");
       if (item.no_remote) parts.push("нет пульта");
