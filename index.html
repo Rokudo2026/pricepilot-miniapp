@@ -8,63 +8,59 @@
 <script src="config.js"></script>
 <style>
 :root{--accent:#1F4FD8;--accent-dark:#173DA8;--accent-soft:#EAF0FF;--ink:#141A26;--muted:#4A5468;--line:#E1E6EE;--field:#C9D2E0;--bg:#F4F6F9;--ok:#1C7C46;--ok-soft:#E3F4EA;--warn:#8A5A00;--warn-soft:#FFF4DB}
+/* Base layout. Colours come only from the variables, so the dark theme has no stray light lines (audit 14.12.2026). */
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 .screen{display:none;min-height:100vh;flex-direction:column}.screen.on{display:flex}
-header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
-h1{margin:0;font:800 20px/1.2 Manrope,sans-serif}
-.sub{font-size:13px;color:#5B6577}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+h1{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.sub{font-size:13px}
 main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px 16px 110px}
-.label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px;display:block}
+.label{font-size:13px;font-weight:600;margin-bottom:8px;display:block}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.seg[data-group="storage"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg[data-group="storage"],.seg[data-group="ram"]{grid-template-columns:repeat(5,minmax(0,1fr))}
 .seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opt{min-height:44px;border:1px solid var(--field);border-radius:10px;background:#fff;font:500 14px Inter,sans-serif;color:#2B3445;cursor:pointer;padding:0 8px}
-.opt[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent-dark);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .opt{min-height:38px;border-radius:19px;padding:0 14px;font-size:13px}
-.input{display:flex;align-items:center;min-height:50px;padding:0 14px;background:#fff;border:2px solid var(--field);border-radius:12px}
+.opt{min-height:44px;border:1px solid var(--field);border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;padding:0 8px}
+.opt[aria-pressed="true"]{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .opt{min-height:38px;padding:0 14px;font-size:13px}
+.input{display:flex;align-items:center;min-height:50px;padding:0 14px;border:2px solid var(--field);border-radius:12px}
 .input:focus-within{border-color:var(--accent)}
-.input input{flex:1;border:none;outline:none;font:500 16px Inter,sans-serif;background:transparent;color:var(--ink)}
+.input input{flex:1;border:none;outline:none;font-size:16px;font-weight:500;background:transparent;color:var(--ink)}
+.input .clear{flex:none;width:36px;height:36px;margin-right:-8px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
 .row{display:flex;justify-content:space-between;align-items:baseline}
-.big{font:800 20px Manrope,sans-serif}
+.big{font-size:20px;font-weight:800}
 input[type=range]{width:100%;accent-color:var(--accent);height:28px}
-.footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
-.btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:54px;border:none;border-radius:14px;background:var(--accent);color:#fff;font:600 17px Inter,sans-serif;cursor:pointer}
-.btn[disabled]{opacity:.5}.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--field)}
+.footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;min-height:54px;border:none;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer}
+.btn[disabled]{opacity:.5}.btn.ghost{border:1px solid var(--field)}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.err{padding:12px 14px;border-radius:12px;background:#FDECEC;color:#8B1C1C;font-size:14px;display:none}
+.err{padding:12px 14px;font-size:14px;display:none}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar>div{height:8px;background:var(--accent);width:5%;transition:width .6s}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px}
-.src{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF1F5}.src:last-child{border-bottom:none}
-.dot{width:28px;height:28px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center}
-.spin{border:3px solid #D3DCEB;border-top-color:var(--accent);animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.hero{display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:18px;background:var(--accent);color:#fff}
-.hero .amount{font:800 38px/1 Manrope,sans-serif}
-.pill{padding:4px 10px;border-radius:12px;background:#fff;color:var(--accent-dark);font-size:12px;font-weight:600;white-space:nowrap}
-.note{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--accent-dark);font-size:14px}
-.tile{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
-.tile .k{font-size:12px;color:#5B6577}.tile .v{font:800 20px Manrope,sans-serif}
-.strip{display:flex;justify-content:space-between;padding:12px 14px;border-radius:14px;font-size:14px}
-.okstrip{background:var(--ok-soft);color:#1C5E37}.warnstrip{background:var(--warn-soft);color:var(--warn)}
-.basis{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #EEF1F5;font-size:14px}.basis:last-child{border-bottom:none}
+.card{border:1px solid var(--line)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tile{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line)}
+.tile .k{font-size:12px}.tile .v{font-size:20px;font-weight:800}
+.strip{display:flex;justify-content:space-between;padding:12px 14px;font-size:14px}
+.basis{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.basis:last-child{border-bottom:none}
 a.basis{text-decoration:none;color:inherit}a.basis .s.u{color:var(--accent)}.basis .t{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.basis b{font-weight:600}.basis .s{font-size:12px;color:#5B6577}
-.menu{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff;font:600 16px Inter,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.basis b{font-weight:600}.basis .s{font-size:12px}
+.menu{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--line);font-size:16px;font-weight:600;text-align:left;cursor:pointer}
 .menu .ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-.menu .d{font:400 13px Inter,sans-serif;color:#5B6577;margin-top:2px}
-.menu.primary{background:var(--accent);border-color:var(--accent);color:#fff}.menu.primary .ic{background:rgba(255,255,255,.18)}.menu.primary .d{color:#DCE6FF}
-.hrow{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #EEF1F5;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}.hrow:last-child{border-bottom:none}
-.hrow .t{font-weight:600;font-size:15px}.hrow .s{font-size:12px;color:#5B6577;margin-top:2px}.hrow b{white-space:nowrap;font-size:14px}
+.menu .d{font-size:13px;font-weight:400;margin-top:2px}
+.hrow{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}.hrow:last-child{border-bottom:none}
+.hrow .t{font-weight:600;font-size:15px}.hrow .s{font-size:12px;margin-top:2px}.hrow b{white-space:nowrap;font-size:14px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mon{padding:16px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
-.mon a{color:var(--accent)}.mon code,.mon pre{font:13px ui-monospace,monospace;background:#F1F3F7;border-radius:6px;padding:1px 4px}
+.mon a{color:var(--accent)}.mon code,.mon pre{font-family:ui-monospace,monospace;font-size:13px;border-radius:6px;padding:1px 4px}
 .mbtns{display:flex;flex-direction:column;gap:8px}.mbtns .r{display:flex;gap:8px}.mbtns .r>button{flex:1;min-height:46px;font-size:14px;padding:8px 10px}
-.steps{padding:6px 0}.step{display:flex;align-items:center;gap:12px;padding:9px 16px;font-size:15px;color:#9AA3B2;transition:color .3s}
-.step .ic{width:24px;height:24px;border-radius:50%;border:2px solid #D5DBE5;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .3s}
+.steps{padding:6px 0}.step{display:flex;align-items:center;gap:12px;padding:9px 16px;font-size:15px;color:var(--muted);transition:color .3s}
+.step .ic{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .3s}
 .step.on{color:var(--ink);font-weight:600}.step.on .ic{border-color:var(--accent);border-top-color:transparent;animation:spin 0.9s linear infinite}
-.step.ok{color:var(--ink)}.step.ok .ic{background:var(--accent);border-color:var(--accent);color:#fff;animation:none}
+.step.ok{color:var(--ink)}.step.ok .ic{background:var(--accent);border-color:var(--accent);color:var(--bg);animation:none}
+.step.warn{color:var(--ink)}.step.warn .ic{border-color:var(--warn);color:var(--warn)}
 .step .n{margin-left:auto;white-space:nowrap;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
-.tip{font-size:14px;color:#5B6577;min-height:42px;transition:opacity .4s}
+.step .st{margin-left:auto;text-align:right;font-size:13px;font-weight:400;color:var(--muted)}
+.tip{font-size:14px;min-height:42px;transition:opacity .4s}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}.pop{animation:pop .35s ease}
 .hidden{display:none!important}
 </style>
@@ -84,18 +80,18 @@ a.basis{text-decoration:none;color:inherit}a.basis .s.u{color:var(--accent)}.bas
   color-scheme:dark;
 }
 html,body{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body *{font-family:inherit!important;letter-spacing:0!important}
+body *:not(code):not(pre){font-family:inherit!important;letter-spacing:0!important}
 button,input{font:inherit}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .screen{min-height:100dvh}
 .screen>header{width:100%;min-height:64px;gap:4px;padding:9px max(12px,calc((100% - var(--rail))/2 + 12px));background:var(--bg);align-items:flex-start;flex-direction:column}
-.screen>header h1{font-size:20px;line-height:1.23;font-weight:750;overflow-wrap:anywhere}
-.screen>header .brand{padding:0;min-height:18px;color:var(--ok);background:none;border:0;text-transform:uppercase;font-size:11px;font-weight:800;cursor:pointer;text-align:left}
+.screen>header h1{font-size:20px;line-height:1.23;font-weight:700;overflow-wrap:anywhere}
+.screen>header .brand{padding:0 8px 0 0;min-height:36px;color:var(--ok);background:none;border:0;text-transform:uppercase;font-size:11px;font-weight:800;cursor:pointer;text-align:left}
 .screen>header .sub{margin-top:4px}
 .screen>main{width:100%;max-width:var(--rail);margin-inline:auto;padding:14px 12px calc(var(--dock) + 18px + env(safe-area-inset-bottom));gap:12px}
 :is(#form,#wait,#device)>main{padding-bottom:calc(var(--dock) + 90px + env(safe-area-inset-bottom))}
 .sub,.label,.basis .s,.hrow .s,.tile .k,.menu .d,.tip{color:var(--muted)}
-.label{font-size:12px;font-weight:750}
+.label{font-size:12px;font-weight:700}
 .card,.tile,.menu,.input,.opt,.btn,.strip,.err{border-radius:8px}
 .card,.tile,.menu,.opt,.input,.btn.ghost,.footer{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .input{gap:9px;min-height:50px}
@@ -113,10 +109,10 @@ body:not(.has-dock) .footer{bottom:env(safe-area-inset-bottom)}
 .warnstrip{background:var(--warn-soft);color:var(--warn)}
 #dock{position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #dock-inner{width:100%;max-width:var(--rail);display:flex;min-height:var(--dock)}
-#dock button{flex:1;min-width:0;border:0;background:none;color:var(--muted);display:grid;place-content:center;justify-items:center;gap:4px;font-size:11px;font-weight:750;cursor:pointer;padding:5px 2px}
+#dock button{flex:1;min-width:0;border:0;background:none;color:var(--muted);display:grid;place-content:center;justify-items:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer;padding:5px 2px}
 #dock button[aria-current="page"]{color:var(--ok);box-shadow:inset 0 2px var(--ok)}
 .glyph{width:22px;height:22px;display:inline-block;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.menu{min-height:60px;padding:12px;gap:10px;font-size:16px;font-weight:750}
+.menu{min-height:60px;padding:12px;gap:10px;font-size:16px;font-weight:700}
 .menu>span:last-child{min-width:0;overflow-wrap:anywhere}
 .menu .ic{width:36px;height:36px;border-radius:8px;color:var(--accent);background:var(--accent-soft)}
 .menu.primary{min-height:108px;justify-content:space-between;background:var(--green-card);color:var(--white);border:0;font-size:24px}
@@ -131,9 +127,14 @@ body:not(.has-dock) .footer{bottom:env(safe-area-inset-bottom)}
 .home-ops .menu .ic{color:var(--ok);background:var(--ok-soft)}
 .home-ops .menu:after{content:"›";margin-left:auto;color:var(--muted);font-size:21px}
 #form .opt{min-height:48px}
-#form .opt[aria-pressed="true"],#dev-brand .opt[aria-pressed="true"]{background:var(--selected);border-color:transparent;color:var(--white)}
+/* One selected look everywhere (form, device check, settings); the border keeps its width, so buttons do not jump. */
+.opt[aria-pressed="true"]{background:var(--selected);border-color:transparent;color:var(--white)}
+.opt.stop[aria-pressed="true"]{background:var(--error-soft);border-color:var(--error);color:var(--error)}
 .seg{gap:4px}
-.seg[data-group="storage"] .opt{padding:0 3px}
+.seg[data-group="storage"] .opt,.seg[data-group="ram"] .opt{padding:0 3px}
+#form [data-group="condition"] .opt small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+#battery-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
+#battery-presets .opt{min-height:40px;padding:0 2px}
 #form [data-group="condition"]{grid-template-columns:1fr}
 #form [data-group="condition"] .opt{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px}
 #form [data-group="condition"] .opt[aria-pressed="true"]{color:var(--ok);background:var(--panel);box-shadow:inset 4px 0 var(--ok);border-color:var(--line)}
@@ -150,7 +151,7 @@ body:not(.has-dock) .footer{bottom:env(safe-area-inset-bottom)}
 .hrow.history-card{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
 .history-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .history-head .t{min-width:0;overflow-wrap:anywhere}
-.tag{padding:3px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent-dark);font-size:10px;font-weight:750;flex:none}
+.tag{padding:3px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent-dark);font-size:10px;font-weight:700;flex:none}
 .tag.purchase{background:var(--ok-soft);color:var(--ok)}
 .history-summary{background:var(--raised);padding:8px;border-radius:6px;text-align:left;font-weight:700;overflow-wrap:anywhere}
 .view-state{padding:18px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;text-align:center}
@@ -171,7 +172,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 .result-price{display:grid;gap:4px;padding:12px 14px;border-radius:8px;overflow-wrap:anywhere}
 .result-price.purchase{color:var(--white);background:var(--green-card)}
 .result-price.maximum{color:var(--white);background:var(--blue-card)}
-.result-price .metric-k{font-size:13px;font-weight:750;display:flex;align-items:center;gap:6px}
+.result-price .metric-k{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
 .result-price strong{font-size:30px;font-weight:800;line-height:1.1}
 .result-price small{font-size:12px;color:#edf3ff}
 #res-sale-tiles{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
@@ -193,11 +194,16 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 .source-card[open] summary:after{transform:rotate(225deg)}
 .source-card .src-title{min-width:0;flex:1;overflow-wrap:anywhere;font-size:14px}
 .source-card .src-title small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
-.source-card .src-value{font-size:14px;font-weight:750;white-space:nowrap}
+.source-card .src-value{font-size:14px;font-weight:700;white-space:nowrap}
 .source-card .glyph{width:26px;height:26px;padding:5px;background:var(--accent-soft);color:var(--accent);border-radius:5px}
 .source-content{background:var(--raised);border-top:1px solid var(--line)}
 .source-content .empty-source{margin:0;padding:11px;color:var(--muted);font-size:13px}
 .strip{gap:8px;overflow-wrap:anywhere}
+.menu.primary .ic{background:rgba(255,255,255,.18)}
+#res-rel{margin-top:4px;font-weight:700;color:var(--ink)}
+#res-basis>.basis{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.basis .used{display:inline-block;margin-top:3px;margin-right:4px;padding:1px 6px;border-radius:4px;background:var(--ok-soft);color:var(--ok);font-size:11px;font-weight:600}
+.basis .arr{color:var(--accent);margin-left:4px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -210,7 +216,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <button class="menu primary hidden" id="m-purchase" type="button"><span class="ic" data-icon="calculator"></span><span>Оценка закупа<div class="d">Приём и выкуп техники</div></span></button>
 <div class="home-pair hidden" id="home-pair">
 <button class="menu hidden" id="m-sale" type="button"><span class="ic" data-icon="tag"></span><span>Выставить цену<div class="d">Наличные и рассрочка</div></span></button>
-<button class="menu hidden" id="m-history" type="button"><span class="ic" data-icon="history"></span><span id="m-history-t">Мои расчёты</span></button>
+<button class="menu hidden" id="m-history" type="button"><span class="ic" data-icon="history"></span><span id="m-history-t">Мои расчёты<div class="d">Прошлые оценки</div></span></button>
 </div>
 <div class="home-ops hidden" id="home-ops">
 <button class="menu hidden" id="m-monitor" type="button"><span class="ic" data-icon="trend"></span><span>Мониторинг цен<div class="d">Цены и история рынка</div></span></button>
@@ -289,7 +295,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <button class="btn" id="mon-send" type="button" style="margin-top:10px">Отправить</button>
 </div>
 <div class="mbtns" id="mon-btns"></div>
-<div class="strip hidden" id="mon-alert"></div>
+<div class="strip warnstrip hidden" id="mon-alert"></div>
 <div class="err" id="mon-err" role="alert"></div>
 <div class="sub view-state hidden" id="mon-state" role="status">Загрузка…</div>
 <button class="btn ghost hidden" id="mon-retry" type="button">Повторить</button>
@@ -328,11 +334,15 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <header><h1 id="help-title">Помощь</h1></header>
 <main>
 <div class="card" style="padding:16px;font-size:15px;line-height:1.55">
-<b>Оценить закуп</b> — сколько дать клиенту. Бот показывает рекомендуемую сумму и максимум, дороже которого брать нельзя, и на чём основана цена: наши продажи, OLX, Kaspi, Telegram-каналы, Sulpak/Technodom.<br><br>
-<b>Выставить цену</b> — цена продажи наличными и в рассрочку. Рассрочка не выше минимума Kaspi.<br><br>
-<b>Как писать модель:</b> «iPhone 15 Pro», «Samsung S25 Ultra», «MacBook Air M4», «iPad Pro M2», «PlayStation 5». Память выбирается кнопками. Если бот спросит вариант (например, S24 или S24 Ultra) — нажмите нужный.<br><br>
+<b>Оценить закуп</b> — сколько дать клиенту: «На время» (залог) и «На продажу» (скупка). Ниже — на чём основана цена: наши продажи, история цен, OLX, Telegram-каналы; Kaspi — только потолок.<br><br>
+<b>Выставить цену</b> — цена продажи наличными и в рассрочку. Рассрочка не выше Kaspi.<br><br>
+<b>Телефоны и планшеты:</b> «iPhone 15 Pro», «Samsung S25 Ultra», «iPad Air M2 11». Память выбирается кнопками. Если бот спросит вариант (например, S24 или S24 Ultra) — нажмите нужный.<br><br>
+<b>Ноутбуки:</b> напишите процессор («i5 12450H», «Ryzen 5 5600H») или «MacBook Air M2», выберите видеокарту, память и SSD.<br><br>
+<b>Телевизоры:</b> марка и модель с наклейки сзади, например «Samsung UE50AU7100UXCE».<br><br>
 <b>Для iPhone 14 и новее</b> укажите SIM: версия «только eSIM» дешевле.<br><br>
 <b>Новый, запечатан</b> — цена от минимума Kaspi; коробку и дефекты указывать не нужно.<br><br>
+<b>С дефектами</b> — обязательно отметьте, какой именно дефект, иначе бот цену не назовёт.<br><br>
+<b>Новый расчёт</b> очищает форму: модель, дефекты и коробку от прошлого клиента.<br><br>
 <b>Если рынок подтверждён частично</b> — откройте объявления внизу результата и проверьте аналоги.<br><br>
 <b>Если бот не показал закуп</b> — данных мало, нужна оценка эксперта.
 </div>
@@ -356,15 +366,17 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <div class="input"><input id="model" autocomplete="off" placeholder="Например, iPhone 15 Pro"></div>
 </div>
 <div id="laptop-box" class="hidden">
+<div id="gpu-box">
 <label class="label" for="gpu">Видеокарта</label>
 <div class="input"><input id="gpu" autocomplete="off" placeholder="Например, RTX 3050. Пусто — встроенная"></div>
-<div class="chips" role="group" aria-label="Видеокарта" style="margin-top:8px">
+<div class="chips" role="group" aria-label="Видеокарта" id="gpu-chips" style="margin-top:8px">
 <button class="opt" type="button" data-gpu="">Встроенная</button>
 <button class="opt" type="button" data-gpu="RTX 2050">RTX 2050</button>
 <button class="opt" type="button" data-gpu="RTX 3050">RTX 3050</button>
 <button class="opt" type="button" data-gpu="RTX 4050">RTX 4050</button>
 <button class="opt" type="button" data-gpu="RTX 4060">RTX 4060</button>
 <button class="opt" type="button" data-gpu="GTX 1650">GTX 1650</button>
+</div>
 </div>
 <span class="label" id="ram-l" style="margin-top:14px">Оперативная память, ГБ</span>
 <div class="seg" role="group" aria-labelledby="ram-l" data-group="ram">
@@ -418,15 +430,22 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <div id="condition-box">
 <span class="label" id="cond-l">Состояние</span>
 <div class="seg seg2" role="group" aria-labelledby="cond-l" data-group="condition">
-<button class="opt" type="button" data-v="new"><span data-icon="box"></span>Новый, запечатан</button>
-<button class="opt" type="button" data-v="excellent" aria-pressed="true"><span data-icon="check"></span>Отличное</button>
-<button class="opt" type="button" data-v="good"><span data-icon="phone"></span>Хорошее</button>
-<button class="opt" type="button" data-v="fair"><span data-icon="sliders"></span>С дефектами</button>
+<button class="opt" type="button" data-v="new"><span data-icon="box"></span><span>Новый, запечатан<small>Коробка не вскрывалась</small></span></button>
+<button class="opt" type="button" data-v="excellent" aria-pressed="true"><span data-icon="check"></span><span>Отличное<small>Только едва заметные микроцарапины</small></span></button>
+<button class="opt" type="button" data-v="good"><span data-icon="phone"></span><span>Хорошее<small>Царапины и потёртости видны при обычном осмотре</small></span></button>
+<button class="opt" type="button" data-v="fair"><span data-icon="sliders"></span><span>С дефектами<small>Трещины, сколы, неисправности, ремонт — отметьте ниже</small></span></button>
 </div>
 </div>
 <div id="battery-box">
 <div class="row"><label class="label" for="battery">Аккумулятор</label><span class="big" id="battery-v">90%</span></div>
 <input id="battery" type="range" min="50" max="100" value="90">
+<div id="battery-presets" role="group" aria-label="Быстрый выбор АКБ">
+<button class="opt" type="button" data-battery="100">100%</button>
+<button class="opt" type="button" data-battery="95">95%</button>
+<button class="opt" type="button" data-battery="90">90%</button>
+<button class="opt" type="button" data-battery="85">85%</button>
+<button class="opt" type="button" data-battery="80">80%</button>
+</div>
 </div>
 <div id="kit-box">
 <span class="label" id="def-l">Комплект и дефекты</span>
@@ -450,7 +469,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 </div>
 <span class="label" id="tvdef-l" style="margin-top:14px">Не принимаем</span>
 <div class="chips" role="group" aria-labelledby="tvdef-l">
-<button class="opt" type="button" data-tvflag="tv_defect">Есть дефект (экран, не включается и т.п.)</button>
+<button class="opt stop" type="button" data-tvflag="tv_defect">Есть дефект (экран, не включается и т.п.)</button>
 </div>
 </div>
 <div id="laptop-def-box" class="hidden">
@@ -462,13 +481,14 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 </div>
 <span class="label" id="lrej-l" style="margin-top:14px">Не принимаем</span>
 <div class="chips" role="group" aria-labelledby="lrej-l">
-<button class="opt" type="button" data-ldefect="laptop_screen">Пятна, пиксели, полосы на экране</button>
-<button class="opt" type="button" data-ldefect="laptop_keyboard">Не работают клавиши</button>
-<button class="opt" type="button" data-ldefect="touchpad_issue">Не работает тачпад</button>
-<button class="opt" type="button" data-ldefect="overheating">Перегрев, выключается</button>
-<button class="opt" type="button" data-ldefect="battery_dead">Батарея не держит</button>
+<button class="opt stop" type="button" data-ldefect="laptop_screen">Пятна, пиксели, полосы на экране</button>
+<button class="opt stop" type="button" data-ldefect="laptop_keyboard">Не работают клавиши</button>
+<button class="opt stop" type="button" data-ldefect="touchpad_issue">Не работает тачпад</button>
+<button class="opt stop" type="button" data-ldefect="overheating">Перегрев, выключается</button>
+<button class="opt stop" type="button" data-ldefect="battery_dead">Батарея не держит</button>
 </div>
 </div>
+<div class="strip warnstrip hidden" id="form-stop" role="status">Отмечено «Не принимаем»: такое устройство бот не оценит.</div>
 <div class="err" id="form-err" role="alert"></div>
 </main>
 <div class="footer"><button class="btn" id="go" type="button">Оценить</button></div>
@@ -581,7 +601,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   document.querySelectorAll("[data-icon]").forEach(function (el) { el.appendChild(glyph(el.dataset.icon)); });
   document.querySelectorAll(".screen:not(#home)>header").forEach(function (header) {
     var button = document.createElement("button"); button.type = "button"; button.className = "brand";
-    button.textContent = "Price Pilot"; button.setAttribute("aria-label", "Price Pilot: главная");
+    button.textContent = "← Price Pilot"; button.setAttribute("aria-label", "Price Pilot: главная");
     button.addEventListener("click", goHome);
     header.prepend(button);
   });
@@ -625,6 +645,9 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       : tv ? "Например, Samsung UE50AU7100UXCE"
       : tablet ? "Например, iPad Air M2 11 или Galaxy Tab S9 FE" : "Например, iPhone 15 Pro";
     $("laptop-box").classList.toggle("hidden", !laptop);
+    // A MacBook has no separate graphics card: its GPU field is ignored, so it is hidden.
+    $("gpu-box").classList.toggle("hidden", /macbook|макбук/i.test(text));
+    syncClear();
     $("tv-box").classList.toggle("hidden", !tv);
     // Tablets: Wi-Fi or SIM instead of the phone's SIM/eSIM; no battery health.
     $("tablet-box").classList.toggle("hidden", !tablet || state.condition === "new" && state.mode === "sale");
@@ -649,12 +672,67 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("kit-box").classList.toggle("hidden", laptop || state.condition === "new");
     $("laptop-def-box").classList.toggle("hidden", state.kind !== "laptop" || state.condition === "new");
     $("def-faceid").classList.toggle("hidden", tablet || !isIphone(text));
+    updateStop();
+  }
+  // "Не принимаем" marks: warn in the form before the bot refuses.
+  function updateStop() {
+    var marks = state.kind === "tv" ? state.tvflags : state.kind === "laptop" ? state.ldefects : {};
+    var stop = Array.prototype.some.call(document.querySelectorAll(".opt.stop"), function (b) {
+      var key = b.dataset.tvflag || b.dataset.ldefect;
+      return marks[key] && !b.closest(".hidden");
+    });
+    $("form-stop").classList.toggle("hidden", !stop);
+  }
+  function syncGpu() {
+    var code = gpuCode($("gpu").value);
+    document.querySelectorAll("[data-gpu]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(!!code && gpuCode(b.dataset.gpu) === code));
+    });
+  }
+  function syncBattery() {
+    $("battery-v").textContent = $("battery").value + "%";
+    document.querySelectorAll("[data-battery]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.battery === $("battery").value));
+    });
+  }
+  // ✕ inside text fields: shown only when there is something to clear.
+  var CLEARABLE = ["model", "gpu", "hist-search"];
+  function syncClear() {
+    CLEARABLE.forEach(function (id) {
+      var b = $(id + "-clear"); if (b) b.classList.toggle("hidden", !$(id).value);
+    });
+  }
+  CLEARABLE.forEach(function (id) {
+    var input = $(id), b = document.createElement("button");
+    b.type = "button"; b.className = "clear hidden"; b.id = id + "-clear"; b.textContent = "✕";
+    b.setAttribute("aria-label", "Очистить");
+    b.addEventListener("click", function () {
+      input.value = ""; input.dispatchEvent(new Event("input")); input.focus(); syncClear();
+    });
+    input.addEventListener("input", syncClear);
+    input.parentNode.appendChild(b);
+  });
+  // "Новый расчёт": nothing from the previous customer stays marked (audit 14.12.2026).
+  function resetForm() {
+    $("model").value = ""; $("gpu").value = "";
+    state.box = false; state.defects = {}; state.ldefects = {}; state.tvflags = {};
+    document.querySelectorAll("[data-toggle],[data-defect],[data-ldefect],[data-tvflag]").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+    });
+    if (state.condition !== "new") {
+      state.condition = state.mode === "sale" ? "good" : "excellent";
+      document.querySelectorAll('[data-group="condition"] .opt').forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.v === state.condition));
+      });
+    }
+    $("battery").value = 90; syncBattery(); syncGpu();
   }
 
   function $(id) { return document.getElementById(id); }
   var screenNow = "home";
   function updateDock() {
-    var active = screenNow === "home" ? "purchase" :
+    // Home is not "Оценка": nothing is highlighted there.
+    var active = screenNow === "home" ? "" :
       screenNow === "history" || (screenNow === "result" && histFrom === "history") ? "history" :
       screenNow === "monitor" && monKind === "manage" ? "manage" :
       ["form", "wait", "result"].indexOf(screenNow) >= 0 ? state.mode : "";
@@ -665,6 +743,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   }
   function show(id) {
     screenNow = id;
+    if (id !== "wait") clearInterval(tipTimer);  // tips run only while the wait screen is open
     ["home", "history", "device", "monitor", "settings", "help", "form", "wait", "result"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     updateDock();
     window.scrollTo(0, 0);
@@ -708,6 +787,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       state.ldefects[button.dataset.ldefect] = on;
+      updateStop();
     });
   });
   document.querySelectorAll("[data-tvflag]").forEach(function (button) {
@@ -716,12 +796,19 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       state.tvflags[button.dataset.tvflag] = on;
+      updateStop();
     });
   });
   document.querySelectorAll("[data-gpu]").forEach(function (button) {
-    button.addEventListener("click", function () { $("gpu").value = button.dataset.gpu; });
+    button.addEventListener("click", function () { $("gpu").value = button.dataset.gpu; syncGpu(); syncClear(); });
   });
-  $("battery").addEventListener("input", function () { $("battery-v").textContent = this.value + "%"; });
+  $("gpu").addEventListener("input", syncGpu);
+  syncGpu();
+  document.querySelectorAll("[data-battery]").forEach(function (button) {
+    button.addEventListener("click", function () { $("battery").value = button.dataset.battery; syncBattery(); });
+  });
+  $("battery").addEventListener("input", syncBattery);
+  syncBattery();
   $("model").addEventListener("input", updateModelDependent);
 
   var ERRORS = {
@@ -808,7 +895,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       submit({
         device_type: "laptop", query: query, laptop_gpu: gpu,
         laptop_ram: state.ram ? Number(state.ram) : null, laptop_ssd: state.ssd ? Number(state.ssd) : null,
-        condition: state.condition === "new" && state.mode !== "sale" ? "new" : state.condition,
+        condition: state.condition,
         defects: state.condition === "new" ? [] : Object.keys(state.ldefects).filter(function (k) { return state.ldefects[k]; }),
         box: false, mode: state.mode
       }, $("go"), $("form-err"));
@@ -846,6 +933,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 
   function openJob(job) {
     currentJob = job;
+    histFrom = "home";  // a live appraisal belongs to the menu, not to history (audit 14.12.2026)
     $("wait-item").textContent = job.label;
     $("wait-sub").textContent = job.sub || "";
     $("clarify").classList.add("hidden");
@@ -921,13 +1009,17 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     Object.keys(WAIT_SOURCES).forEach(function (key) {
       if (!sources[key]) return;
       var state = sources[key], row = document.createElement("div");
-      row.className = "step";
-      var name = document.createElement("b"), note = document.createElement("span");
+      var loading = state.status === "LOADING", problem = sourceProblem(state);
+      // Same look as the stages: spinner while loading, ✓ with data, ! when the source failed.
+      row.className = "step" + (loading ? " on" : state.count && !problem ? " ok" : problem ? " warn" : "");
+      var ic = document.createElement("span"), name = document.createElement("span"), note = document.createElement("span");
+      ic.className = "ic"; ic.textContent = loading ? "" : state.count && !problem ? "✓" : problem ? "!" : "–";
       name.textContent = WAIT_SOURCES[key];
-      note.textContent = state.status === "LOADING" ? "Собираю данные…" :
+      note.className = "st";
+      note.textContent = loading ? "Собираю данные…" :
         state.count && state.status === "PARTIAL" ? "Найдено: " + state.count + " · частичный ответ" :
-        sourceProblem(state) || (state.count ? "Найдено: " + state.count : "Не найдено");
-      row.append(name, note);
+        problem || (state.count ? "Найдено: " + state.count : "Не найдено");
+      row.append(ic, name, note);
       box.appendChild(row);
     });
   }
@@ -965,16 +1057,26 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     next(); tipTimer = setInterval(next, 6000);
   }
 
+  // Polling goes through the free ngrok plan: often at the start, then every 3 seconds;
+  // without a connection it gives up after about a minute (audit 14.12.2026).
+  var pollFailures = 0;
+  function pollDelay() { return Date.now() - startedAt < 10000 ? 1500 : 3000; }
   function poll(jobId) {
     clearTimeout(pollTimer);
     api("/api/appraisals/" + encodeURIComponent(jobId)).then(function (data) {
       var seconds = Math.round((Date.now() - startedAt) / 1000);
       $("wait-time").textContent = seconds + " сек";
       if (data.error === "network" || data.error === "timeout") {
+        if (++pollFailures > 20) {
+          pollFailures = 0; clearInterval(tipTimer);
+          err($("wait-err"), ERRORS.network + " Оценка не потеряна: откройте её позже из меню.");
+          return;
+        }
         $("wait-now").textContent = "Восстанавливаю связь…";
-        pollTimer = setTimeout(function () { poll(jobId); }, 2000);
+        pollTimer = setTimeout(function () { poll(jobId); }, 3000);
         return;
       }
+      pollFailures = 0;
       if (data.progress) $("bar").style.width = Math.round(data.progress * 100) + "%";
       // Older bot without live stages: move through the steps by elapsed progress.
       renderSteps(data.live || (data.progress ? { stage: STEPS[Math.min(STEPS.length - 1, Math.floor(data.progress * STEPS.length))][0] } : null));
@@ -986,7 +1088,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
         err($("wait-err"), ERRORS[data.error] || "Оценка не получилась. Вернитесь в меню и повторите запрос.");
         haptic("error"); return;
       }
-      pollTimer = setTimeout(function () { poll(jobId); }, 1500);
+      pollTimer = setTimeout(function () { poll(jobId); }, pollDelay());
     });
   }
 
@@ -1029,7 +1131,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       var list = groups[key];
       var name = list[0].source === "Магазины" ? "Sulpak, Technodom" : list[0].source;
       var head = document.createElement("div"); head.className = "label";
-      head.style.cssText = "padding:14px 16px 4px;border-top:1px solid #EEF1F5";
+      head.style.cssText = "padding:14px 16px 4px;border-top:1px solid var(--line)";
       var usedCount = list.filter(function (x) { return x.status === "used"; }).length;
       head.textContent = name + " · " + list.length + (usedCount ? " · в расчёте " + usedCount : "");
       box.appendChild(head);
@@ -1098,6 +1200,10 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       item.cycles ? item.cycles + " циклов" : "",
       terms[item.price_basis]].filter(Boolean).join(" · ");
     if (meta.textContent) left.appendChild(meta);
+    if (item.used === true) {
+      var used = document.createElement("span"); used.className = "used"; used.textContent = "в расчёте";
+      left.appendChild(used);
+    }
     if (typeof item.defects === "string" && item.defects) {
       var defect = document.createElement("div");
       defect.className = "flag";
@@ -1115,6 +1221,10 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       ? [item.branch_price ? "Астана: " + money(item.branch_price) : "",
         item.national_price ? "Общий: " + money(item.national_price) : ""].filter(Boolean).join(" · ") || (item.price ? money(item.price) : "")
       : item.price ? money(item.price) : "";
+    if (url) {  // links look like links: OLX, Kaspi, Telegram open; our own sales do not
+      var arrow = document.createElement("span"); arrow.className = "arr"; arrow.textContent = "↗";
+      value.appendChild(arrow);
+    }
     if (value.textContent) row.appendChild(value);
     return row;
   }
@@ -1136,7 +1246,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     // TV Kaspi rows carry "price", not "national_price"; the block's median is the analog.
     var center = ceiling && ceiling.kaspi_ceiling ||
       (block.source === "kaspi" ? (rows[0] || {}).national_price || block.median || block.min : block.median || block.min);
-    if (center && block.source !== "owner_price_history" && block.source !== "own_sales") {
+    if (center) {  // our sales and price history show their median too, as in the Stitch design
       var amount = document.createElement("span"); amount.className = "src-value";
       amount.textContent = money(center); summary.appendChild(amount);
     }
@@ -1262,7 +1372,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   // Back keeps the job: the form shows "Последняя оценка — Открыть".
   $("wait-back").addEventListener("click", function () { clearTimeout(pollTimer); goHome(); });
   $("wait-back").textContent = "В меню";
-  $("res-new").addEventListener("click", function () { openForm(state.mode); });
+  $("res-new").addEventListener("click", function () { resetForm(); openForm(state.mode); });
   $("resume").addEventListener("click", function () { var j = loadJob(); if (j) openJob(j); else refreshResume(); });
   updateModelDependent();
   // Reopened while an appraisal was still running: go straight to it.
@@ -1295,6 +1405,10 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
         // Older bot without /api/me: keep the appraisal working.
         if (data._status === 404) { profile = { features: { purchase: true } }; applyProfile(); return; }
         if (data.error === "access_denied") { showNoAccess(); return; }
+        // A stale Telegram session cannot be fixed by retrying: offer to close and reopen.
+        var stale = data.error === "unauthorized" && !!tg;
+        $("home-retry").dataset.close = stale ? "1" : "";
+        $("home-retry").textContent = stale ? "Закрыть и открыть заново" : "Повторить";
         err($("home-err"), failure(data)); $("home-retry").classList.remove("hidden"); return;
       }
       profile = data; applyProfile();
@@ -1413,7 +1527,10 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     historySearchTimer = setTimeout(function () { if (screenNow === "history") loadHistory(true); }, 300);
   });
   $("hist-retry").addEventListener("click", function () { loadHistory(true); });
-  $("home-retry").addEventListener("click", loadProfile);
+  $("home-retry").addEventListener("click", function () {
+    if ($("home-retry").dataset.close && tg) { tg.close(); return; }
+    loadProfile();
+  });
   $("hist-tabs").addEventListener("click", function (event) {
     var b = event.target.closest(".opt"); if (!b) return;
     $("hist-tabs").querySelectorAll(".opt").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
@@ -1478,6 +1595,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       row.appendChild(left); row.appendChild(right); box.appendChild(row);
     });
     $("dev-result").classList.remove("hidden");
+    try { $("dev-result").scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
     haptic("success");
   });
   $("m-device").addEventListener("click", function () { err($("dev-err"), ""); show("device"); });
@@ -1498,19 +1616,27 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     setPressed("set-region", data.region);
     setPressed("set-notif", data.notifications ? "1" : "0");
   }
-  function saveSettings(change) {
+  var settingsSaving = false;
+  function saveSettings(change, button) {
+    // An already chosen button or a second tap while saving sends nothing.
+    if (settingsSaving || (button && button.getAttribute("aria-pressed") === "true")) return;
+    settingsSaving = true;
+    var buttons = document.querySelectorAll("#set-region .opt, #set-notif .opt");
+    buttons.forEach(function (b) { b.disabled = true; });
     err($("set-err"), ""); $("set-saved").classList.add("hidden");
     change.init_data = initData;
     api("/api/settings", { method: "POST", body: JSON.stringify(change) }).then(function (data) {
+      settingsSaving = false;
+      buttons.forEach(function (b) { b.disabled = false; });
       if (data.error) { err($("set-err"), ERRORS[data.error] || "Не удалось сохранить."); haptic("error"); return; }
       renderSettings(data); $("set-saved").classList.remove("hidden"); haptic("success");
     });
   }
   $("set-region").addEventListener("click", function (event) {
-    var b = event.target.closest(".opt"); if (b) saveSettings({ region: b.dataset.v });
+    var b = event.target.closest(".opt"); if (b) saveSettings({ region: b.dataset.v }, b);
   });
   $("set-notif").addEventListener("click", function (event) {
-    var b = event.target.closest(".opt"); if (b) saveSettings({ notifications: b.dataset.v === "1" });
+    var b = event.target.closest(".opt"); if (b) saveSettings({ notifications: b.dataset.v === "1" }, b);
   });
   function openSettings() {
     show("settings"); err($("set-err"), ""); $("set-saved").classList.add("hidden");
@@ -1528,10 +1654,19 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   // ---- monitoring: the chat's own screens, rendered here ----
   var monStack = [], monKind = "monitor", monRequest = 0;
   function monEntry() { return monKind === "manage" ? "admin:menu" : "monitor:menu"; }
+  function tagsBalanced(fragment) {
+    return ["b", "i", "u", "s", "a", "code", "blockquote", "strong", "em", "tg-spoiler", "span"].every(function (tag) {
+      var open = (fragment.match(new RegExp("<" + tag + "(?=[\\s>])", "gi")) || []).length;
+      var close = (fragment.match(new RegExp("</" + tag + "\\s*>", "gi")) || []).length;
+      return open === close;
+    });
+  }
   function drawView(data) {
     var box = $("mon-text");
     var html = data.html || "";
     var sections = html && !/<pre\b/i.test(html) ? html.trim().split(/\n\s*\n/) : html ? [html] : [];
+    // A blank line inside <b>, <a>, <blockquote>… must not cut the tag in two: then keep one block.
+    if (sections.length > 1 && !sections.every(tagsBalanced)) sections = [html];
     box.classList.remove("hidden");
     box.classList.toggle("view-records", sections.length > 1);
     box.classList.toggle("card", sections.length <= 1);
@@ -1571,6 +1706,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       }
       if (data.error) {
         $("mon-text").classList.add("hidden");
+        $("mon-btns").replaceChildren();  // old buttons must not hang under the error
         err($("mon-err"), failure(data));
         return;
       }
@@ -1578,7 +1714,8 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       $("mon-input-box").classList.toggle("hidden", !data.awaiting_text);
       if (data.awaiting_text) { $("mon-input").value = ""; }
       drawView(data);
-      if (data.alert) { $("mon-alert").textContent = data.alert; $("mon-alert").classList.remove("hidden"); }
+      // Without html the alert is already the screen's text: do not repeat it.
+      if (data.alert && data.html) { $("mon-alert").textContent = data.alert; $("mon-alert").classList.remove("hidden"); }
       var box = $("mon-btns"); box.innerHTML = "";
       (data.buttons || []).forEach(function (row) {
         var r = document.createElement("div"); r.className = "r";
