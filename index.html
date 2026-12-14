@@ -65,18 +65,24 @@ a.basis{text-decoration:none;color:inherit}a.basis .s.u{color:var(--accent)}.bas
 .hidden{display:none!important}
 </style>
 <style id="stitch-theme">
+/* Palette of the Antigravity v2 concept «Apple Retail» chosen by the owner 14.12.2026. */
 :root{
-  --accent:#0051d5;--accent-dark:#003ea8;--accent-soft:#e5eeff;--ink:#0b1c30;--muted:#4c5b57;
-  --line:#e2e8f1;--field:#c5d1e1;--bg:#f5f7fd;--panel:#fff;--raised:#edf2ff;--selected:#213145;
-  --ok:#006948;--ok-soft:#e1f4eb;--warn:#82400b;--warn-soft:#fff1c4;--error:#9f2122;--error-soft:#fce9e8;
-  --green-card:#006948;--blue-card:#245fdd;--white:#fff;--dock:64px;--rail:680px;
+  --accent:#0055d4;--accent-dark:#0047b3;--accent-soft:#eaf1ff;--ink:#1d1d1f;--muted:#6e6e73;
+  --line:#e5e5ea;--field:#d1d1d6;--bg:#fff;--panel:#f5f5f7;--panel-solid:#fff;--raised:#ebebef;--selected:#1d1d1f;--selected-ink:#fff;
+  --ok:#007f5f;--ok-soft:#e7f6f0;--warn:#9a5b00;--warn-soft:#fff4dc;--warn-line:#f1d396;--error:#c62828;--error-soft:#fce9e8;
+  --green-card:#007f5f;--blue-card:#0055d4;--white:#fff;--dock:64px;--rail:680px;--pill:999px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);--chip:#fff;
+  --svg-body:#f5f5f7;--svg-screen:#fff;--svg-stroke:#1d1d1f;--svg-detail:#c7c7cc;--beam:#007f5f;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --accent:#9abaff;--accent-dark:#c1d4ff;--accent-soft:#263854;--ink:#ecf2f7;--muted:#b2c1c5;
-  --line:#35434f;--field:#536575;--bg:#131a20;--panel:#1d2730;--raised:#283646;--selected:#344f73;
-  --ok:#8de6bc;--ok-soft:#173c32;--warn:#ffd797;--warn-soft:#4c321c;--error:#ffb9b6;--error-soft:#4c292d;
-  --green-card:#116449;--blue-card:#2859b5;
+  --accent:#60a5fa;--accent-dark:#93c5fd;--accent-soft:rgba(96,165,250,.15);--ink:#f3f4f6;--muted:#9ba3b0;
+  --line:#2b323e;--field:#3a4352;--bg:#111317;--panel:#1b1f26;--panel-solid:#1b1f26;--raised:#242a34;--selected:#f3f4f6;--selected-ink:#111317;
+  --ok:#34d399;--ok-soft:rgba(52,211,153,.14);--warn:#fbbf49;--warn-soft:rgba(251,191,73,.14);--warn-line:rgba(251,191,73,.34);
+  --error:#ff7b7b;--error-soft:rgba(255,123,123,.14);
+  --green-card:#0d8a5f;--blue-card:#2563eb;
+  --shadow-sm:0 1px 4px rgba(0,0,0,.35);--chip:#2e3542;
+  --svg-body:#1b1f26;--svg-screen:#111317;--svg-stroke:#d4dae3;--svg-detail:#485263;--beam:#34d399;
   color-scheme:dark;
 }
 html,body{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -128,7 +134,7 @@ body:not(.has-dock) .footer{bottom:env(safe-area-inset-bottom)}
 .home-ops .menu:after{content:"›";margin-left:auto;color:var(--muted);font-size:21px}
 #form .opt{min-height:48px}
 /* One selected look everywhere (form, device check, settings); the border keeps its width, so buttons do not jump. */
-.opt[aria-pressed="true"]{background:var(--selected);border-color:transparent;color:var(--white)}
+.opt[aria-pressed="true"]{background:var(--selected);border-color:transparent;color:var(--selected-ink)}
 .opt.stop[aria-pressed="true"]{background:var(--error-soft);border-color:var(--error);color:var(--error)}
 .seg{gap:4px}
 .seg[data-group="storage"] .opt,.seg[data-group="ram"] .opt{padding:0 3px}
@@ -204,6 +210,101 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 #res-basis>.basis{background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .basis .used{display:inline-block;margin-top:3px;margin-right:4px;padding:1px 6px;border-radius:4px;background:var(--ok-soft);color:var(--ok);font-size:11px;font-weight:600}
 .basis .arr{color:var(--accent);margin-left:4px}
+/* Result screen in the look of the Antigravity v2 concept (owner's choice 14.12.2026).
+   Both amounts side by side, sale prices smaller below, sources as soft cards. Ids are unchanged. */
+.screen>header .brand{letter-spacing:.04em!important}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:var(--pill)}
+.mode-switch button{min-height:40px;border:0;border-radius:var(--pill);background:transparent;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer}
+.mode-switch button[aria-pressed="true"]{background:var(--selected);color:var(--selected-ink);box-shadow:var(--shadow-sm)}
+.mode-switch button[disabled]{opacity:.6}
+#result .res-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:12px 14px!important;border-radius:18px}
+#res-model{grid-column:1;font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#res-sub{grid-column:1;font-size:13px;margin-top:2px}
+#res-rel{grid-column:2;grid-row:1/span 2;margin:0;padding:4px 10px;border-radius:var(--pill);font-size:12px;font-weight:700;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+#res-rel.rel-high{background:var(--ok-soft);color:var(--ok)}
+#res-rel.rel-low{background:var(--warn-soft);color:var(--warn)}
+#result .result-metrics{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#result .result-price{gap:6px;padding:14px 13px;border-radius:18px}
+#result .result-price .metric-k{font-size:12px}
+#result .result-price .metric-k .glyph{display:none}
+#result .result-price strong{font-size:24px;font-weight:800;letter-spacing:-.02em!important;white-space:nowrap}
+#res-sale-tiles{padding:0;background:none;border:0;gap:8px}
+#res-sale-tiles .tile{padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#res-sale-tiles .tile .k{font-size:12px}
+#res-sale-tiles .tile .v{font-size:18px;font-weight:800;white-space:nowrap}
+#result[data-mode="sale"] #res-sale-tiles .tile{padding:14px 16px;border-radius:18px;border-left:4px solid var(--accent)}
+#result[data-mode="sale"] #res-cash-box{border-left-color:var(--ok)}
+#result[data-mode="sale"] #res-sale-tiles .tile .k{font-size:12px;font-weight:700}
+#result[data-mode="sale"] #res-sale-tiles .tile .v{font-size:28px}
+#res-margin-box{border-radius:14px;align-items:center}
+#res-margin-box b{font-weight:800}
+#result .warnstrip{border:1px solid var(--warn-line);border-radius:14px;line-height:1.45}
+#result main>div>.label{font-size:12px;margin:4px 0 8px}
+#res-basis{gap:8px}
+#res-basis>.basis{background:var(--panel);border-radius:14px;padding:11px 12px}
+#result .source-card{background:var(--panel);border-radius:14px}
+#result .source-card summary{min-height:52px;padding:11px 12px;gap:9px}
+#result .source-card .glyph{width:28px;height:28px;padding:5px;border-radius:8px;background:var(--panel-solid);border:1px solid var(--line);color:var(--accent)}
+#result .source-card .src-title{font-size:14px}
+#result .source-card .src-value{font-weight:800}
+#result .source-content{background:var(--panel-solid)}
+#result .source-content .basis{padding:10px 12px;font-size:13px}
+#result>.footer .btn{border-radius:var(--pill);min-height:48px}
+#res-new{background:var(--green-card)}
+#res-chat{background:var(--panel-solid)}
+/* The other screens in the same v2 look: rounder shapes, pill buttons. */
+.card,.tile,.menu,.view-state,.view-record,.hrow.history-card,.home-ops,.source-card{border-radius:18px}
+.opt{border-radius:12px}
+.input,.strip,.err{border-radius:14px}
+.footer .btn,.btn{border-radius:var(--pill)}
+.btn.ghost{background:var(--panel-solid);border-color:var(--line);color:var(--ink)}
+.input{border-width:1.5px;border-color:var(--line);background:var(--panel)}
+.input:focus-within{border-color:var(--ink);background:var(--panel-solid)}
+.input input:focus-visible{outline:none}
+.input .clear{width:28px;height:28px;margin-right:0;background:var(--raised);font-size:12px;font-weight:700}
+#hist-tabs{padding:3px;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#hist-tabs .opt{border-radius:11px}
+#hist-tabs .opt[aria-pressed="true"]{background:var(--chip);box-shadow:var(--shadow-sm)}
+/* Form: header card with the device silhouette */
+.dev-bar{display:flex;align-items:center;gap:12px;padding:12px}
+.dev-sil{width:58px;height:58px;flex:none}.dev-sil svg{width:100%;height:100%}
+.dev-meta{min-width:0;flex:1}
+.dev-name{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-tags{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+#form [data-group="kind"]{gap:3px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#form [data-group="kind"] .opt{min-height:40px;border:0;border-radius:11px;background:transparent;color:var(--muted)}
+#form [data-group="kind"] .opt[aria-pressed="true"]{background:var(--chip);color:var(--ink);box-shadow:var(--shadow-sm)}
+#form [data-group="condition"] .opt{min-height:58px;gap:12px;padding:11px 12px;border-radius:14px}
+#form [data-group="condition"] .opt .glyph{display:none}
+#form [data-group="condition"] .opt:before{content:"";width:18px;height:18px;flex:none;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--field)}
+#form [data-group="condition"] .opt>span{font-size:15px;font-weight:700}
+#form [data-group="condition"] .opt[aria-pressed="true"]{color:var(--ink);background:var(--panel-solid);border-color:var(--ok);box-shadow:inset 3px 0 var(--ok),var(--shadow-sm)}
+#form [data-group="condition"] .opt[aria-pressed="true"]:before{border:5px solid var(--ok)}
+#battery-box{border-radius:18px;padding:12px}
+#battery-v{padding:3px 10px;border-radius:var(--pill);background:var(--ok-soft);color:var(--ok);font-size:14px;font-weight:800}
+#battery{accent-color:var(--green-card)}
+/* Wait: silhouette with the scan beam; the source list stays the bot's real progress */
+.scan-box{width:150px;height:140px;margin:4px auto 0}
+.scan-box svg{width:100%;height:100%;overflow:visible}
+@keyframes scanMove{0%{transform:translateY(10px);opacity:.15}12%{opacity:1}50%{transform:translateY(106px);opacity:1}88%{opacity:1}100%{transform:translateY(10px);opacity:.15}}
+.scan-beam{animation:scanMove 2.3s ease-in-out infinite}
+.wait-head{text-align:center}
+#wait-item{font-size:19px}
+#wait .bar{height:6px;border-radius:var(--pill);background:var(--raised)}
+#wait .bar>div{height:6px;border-radius:var(--pill);background:var(--green-card)}
+#wait-steps:has(~ #wait-sources:not(.hidden)){display:none}
+#wait .steps{padding:0;overflow:hidden}
+#wait .step{padding:12px 14px;border-bottom:1px solid var(--line)}
+#wait .step:last-child{border-bottom:0}
+#wait .step.ok .ic{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+/* Home: section captions, tools as a row of three */
+.home-sec{margin:4px 0 -4px}
+.menu.primary{min-height:112px;border-radius:18px}
+.menu.primary .ic{width:48px;height:48px;border-radius:14px}
+.menu:not(.primary) .ic{background:var(--panel-solid);border:1px solid var(--line)}
+.home-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.home-tools>.menu{flex-direction:column;justify-content:center;gap:6px;min-height:86px;padding:12px 6px;border-radius:14px;text-align:center;font-size:14px;font-weight:600}
+.home-tools .menu .ic{width:28px;height:28px;background:none;border:0;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -218,10 +319,12 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <button class="menu hidden" id="m-sale" type="button"><span class="ic" data-icon="tag"></span><span>Выставить цену<div class="d">Наличные и рассрочка</div></span></button>
 <button class="menu hidden" id="m-history" type="button"><span class="ic" data-icon="history"></span><span id="m-history-t">Мои расчёты<div class="d">Прошлые оценки</div></span></button>
 </div>
+<span class="label home-sec hidden" id="home-ops-l">Панель владельца</span>
 <div class="home-ops hidden" id="home-ops">
 <button class="menu hidden" id="m-monitor" type="button"><span class="ic" data-icon="trend"></span><span>Мониторинг цен<div class="d">Цены и история рынка</div></span></button>
 <button class="menu hidden" id="m-manage" type="button"><span class="ic" data-icon="shield"></span><span>Управление Price Pilot<div class="d">Сотрудники и доступ</div></span></button>
 </div>
+<span class="label home-sec" id="home-tools-l">Инструменты</span>
 <div class="home-tools">
 <button class="menu hidden" id="m-device" type="button"><span class="ic" data-icon="search"></span><span>Проверка устройства</span></button>
 <button class="menu hidden" id="m-settings" type="button"><span class="ic" data-icon="sliders"></span><span>Настройки</span></button>
@@ -352,6 +455,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <section id="form" class="screen" aria-labelledby="form-title">
 <header><h1 id="form-title">Новая оценка</h1></header>
 <main>
+<div class="card dev-bar" id="form-dev" aria-hidden="true"><div class="dev-sil" id="form-sil"></div><div class="dev-meta"><div class="dev-name" id="form-dev-name"></div><div class="dev-tags" id="form-dev-tags"></div></div></div>
 <div>
 <span class="label" id="kind-l">Что оцениваем</span>
 <div class="seg" role="group" aria-labelledby="kind-l" data-group="kind">
@@ -497,7 +601,8 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <section id="wait" class="screen" aria-labelledby="wait-title">
 <header><h1 id="wait-title">Оцениваю</h1></header>
 <main>
-<div><div class="big" id="wait-item"></div><div class="sub" id="wait-sub"></div></div>
+<div class="scan-box" id="wait-sil" aria-hidden="true"></div>
+<div class="wait-head"><div class="big" id="wait-item"></div><div class="sub" id="wait-sub"></div></div>
 <div>
 <div class="row sub" style="margin-bottom:8px"><span id="wait-now">Начинаю</span><span id="wait-time"></span></div>
 <div class="bar"><div id="bar"></div></div>
@@ -521,8 +626,12 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <section id="result" class="screen" aria-labelledby="res-title">
 <header><h1 id="res-title">Результат оценки</h1></header>
 <main>
+<div class="mode-switch hidden" id="res-mode" role="group" aria-label="Режим">
+<button type="button" data-mode="purchase" aria-pressed="true">Оценка закупа</button><button type="button" data-mode="sale" aria-pressed="false">Выставить цену</button>
+</div>
+<div class="err" id="res-err" role="alert"></div>
 <div class="strip warnstrip hidden" id="res-market-note" role="status"></div>
-<div class="card" style="padding:12px">
+<div class="card res-head" style="padding:12px">
 <div class="big" id="res-model"></div><div class="sub" id="res-sub"></div><div class="sub hidden" id="res-rel"></div>
 </div>
 <div class="strip warnstrip hidden" id="res-market-warning" role="status">Часть рынка не ответила. Надёжность низкая: проверьте рынок вручную, прежде чем принимать решение о закупе.</div>
@@ -626,6 +735,67 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   function isApple(text) { return /(iphone|айфон|apple|ipad|айпад|watch)/i.test(text || ""); }
   function isIphone(text) { return /(iphone|айфон)/i.test(text || ""); }
   function storageText(gb) { return gb >= 1024 ? "1 ТБ" : gb + " ГБ"; }
+  // Device silhouettes of the Antigravity v2 concept (owner's choice 14.12.2026). Drawn from the page's
+  // own state; the phone shows the battery only for Apple, the TV loses its legs with «Нет ножек».
+  // scan: the wait screen's beam. Colours come from CSS variables, so both themes work.
+  function deviceSvg(kind, o) {
+    o = o || {};
+    var NS = 'fill="var(--svg-body)" stroke="var(--svg-stroke)" stroke-width="2.4"';
+    var beam = function (x1, x2) {
+      return o.scan ? '<g class="scan-beam"><rect x="' + x1 + '" y="0" width="' + (x2 - x1) + '" height="18" fill="url(#ppBeam)"/>' +
+        '<line x1="' + x1 + '" y1="18" x2="' + x2 + '" y2="18" stroke="var(--beam)" stroke-width="2.5" stroke-linecap="round"/></g>' : "";
+    };
+    var defs = o.scan ? '<defs><linearGradient id="ppBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--beam)" stop-opacity="0"/>' +
+      '<stop offset="1" stop-color="var(--beam)" stop-opacity=".34"/></linearGradient></defs>' : "";
+    var label = function (x, y, text) {
+      return !o.scan && text ? '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">' + text + "</text>" : "";
+    };
+    if (kind === "tablet") return '<svg viewBox="0 0 140 140">' + defs + '<rect x="18" y="14" width="104" height="112" rx="12" ' + NS + '/>' +
+      '<rect x="25" y="21" width="90" height="98" rx="7" fill="var(--svg-screen)"/><rect x="54" y="114" width="32" height="2.5" rx="1.2" fill="var(--svg-detail)"/>' +
+      label(70, 74, o.tconn === "cellular" ? "Wi-Fi + SIM" : o.tconn === "wifi" ? "Wi-Fi" : "") + beam(12, 128) + "</svg>";
+    if (kind === "laptop") return '<svg viewBox="0 0 160 130">' + defs + '<rect x="24" y="18" width="112" height="76" rx="8" ' + NS + '/>' +
+      '<rect x="30" y="24" width="100" height="64" rx="4" fill="var(--svg-screen)"/>' +
+      '<path d="M12 96h136l-7 11a5 5 0 0 1-4.4 2.6H23.4a5 5 0 0 1-4.4-2.6Z" fill="var(--svg-body)" stroke="var(--svg-stroke)" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<rect x="66" y="99" width="28" height="3" rx="1.5" fill="var(--svg-detail)"/>' + beam(18, 142) + "</svg>";
+    if (kind === "tv") return '<svg viewBox="0 0 160 130">' + defs + '<rect x="14" y="18" width="132" height="78" rx="6" ' + NS + '/>' +
+      '<rect x="20" y="24" width="120" height="66" rx="3" fill="var(--svg-screen)"/>' +
+      (o.noStand ? "" : '<path d="M46 96 36 112M114 96l10 16M31 112h14M115 112h14" stroke="var(--svg-stroke)" stroke-width="2.8" stroke-linecap="round"/>') +
+      label(80, 61, o.noStand ? "Без ножек" : "") + beam(8, 152) + "</svg>";
+    var bat = "";
+    if (!o.scan && o.battery) {
+      var w = Math.max(4, Math.round((o.battery - 50) / 50 * 24));
+      var c = o.battery >= 85 ? "var(--ok)" : o.battery >= 80 ? "var(--warn)" : "var(--error)";
+      bat = '<rect x="44" y="57" width="30" height="15" rx="3.5" fill="none" stroke="var(--svg-stroke)" stroke-width="2"/>' +
+        '<rect x="75" y="61" width="3" height="7" rx="1" fill="var(--svg-stroke)"/><rect x="46" y="59" width="' + w + '" height="11" rx="2" fill="' + c + '"/>' +
+        '<text x="60" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">' + o.battery + "%</text>";
+    }
+    return '<svg viewBox="0 0 120 140">' + defs + '<rect x="28" y="8" width="64" height="124" rx="14" ' + NS + '/>' +
+      '<rect x="33" y="14" width="54" height="112" rx="10" fill="var(--svg-screen)"/><rect x="50" y="19" width="20" height="4.5" rx="2.2" fill="var(--svg-stroke)"/>' +
+      (bat || '<circle cx="60" cy="70" r="14" fill="none" stroke="var(--svg-detail)" stroke-width="1.8"/>') + beam(22, 98) + "</svg>";
+  }
+  var KIND_NAMES = { phone: "Телефон", tablet: "Планшет", laptop: "Ноутбук", tv: "Телевизор" };
+  var COND_NAMES = { "new": "Новый", excellent: "Отличное", good: "Хорошее", fair: "С дефектами" };
+  // The form's header card: silhouette + what is being appraised, refreshed after every tap in the form.
+  function syncFormDevice() {
+    var query = $("model").value.trim(), kind = state.kind;
+    var battery = kind === "phone" && isApple(query) && state.condition !== "new" ? Number($("battery").value) : 0;
+    $("form-sil").innerHTML = deviceSvg(kind, { battery: battery, tconn: state.tconn, noStand: !!state.tvflags.no_stand });
+    $("form-dev-name").textContent = query || KIND_NAMES[kind];
+    var tags = [];
+    if (kind === "phone" || kind === "tablet") tags.push(storageText(Number(state.storage)));
+    if (kind === "laptop") tags.push(state.ram ? "ОЗУ " + state.ram + " ГБ" : "", state.ssd ? "SSD " + storageText(Number(state.ssd)) : "");
+    tags.push(COND_NAMES[state.condition] || "");
+    if (battery) tags.push("АКБ " + battery + "%");
+    if (kind === "tv" && state.tvflags.no_stand) tags.push("без ножек");
+    $("form-dev-tags").textContent = tags.filter(Boolean).join(" · ");
+  }
+  ["click", "input", "change"].forEach(function (type) {
+    $("form").addEventListener(type, function () { setTimeout(syncFormDevice, 0); });
+  });
+  function waitDevice(item) {
+    var kind = item && item.device_type in KIND_NAMES ? item.device_type : "phone";
+    $("wait-sil").innerHTML = deviceSvg(kind, { scan: true });
+  }
   var pollTimer = null, startedAt = 0, lastItem = null, currentJob = null, displayedMargin = null;
   var JOB_KEY = "pp_last_job";
   function saveJob(job) { try { job ? localStorage.setItem(JOB_KEY, JSON.stringify(job)) : localStorage.removeItem(JOB_KEY); } catch (e) {} }
@@ -744,6 +914,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   function show(id) {
     screenNow = id;
     if (id !== "wait") clearInterval(tipTimer);  // tips run only while the wait screen is open
+    if (id === "form") syncFormDevice();
     ["home", "history", "device", "monitor", "settings", "help", "form", "wait", "result"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     updateDock();
     window.scrollTo(0, 0);
@@ -934,6 +1105,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   function openJob(job) {
     currentJob = job;
     histFrom = "home";  // a live appraisal belongs to the menu, not to history (audit 14.12.2026)
+    waitDevice(job.item);
     $("wait-item").textContent = job.label;
     $("wait-sub").textContent = job.sub || "";
     $("clarify").classList.add("hidden");
@@ -1275,6 +1447,30 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     code = String(code || "");
     return /[а-яё]/i.test(code) ? code : PURCHASE_REASONS[code] || "";
   }
+  // «Оценка закупа ↔ Выставить цену»: the same item in the other mode. Within 5 minutes the server
+  // reuses the market it has just collected (paired_market_quote), so the switch is quick.
+  // Only for a live appraisal (history has no item to repeat) and only if the user has both sections.
+  function syncModeSwitch(saleMode) {
+    var f = profile && profile.features || {};
+    var live = histFrom !== "history" && !!(currentJob && currentJob.item);
+    $("res-mode").classList.toggle("hidden", !(live && f.purchase && f.sale));
+    $("res-mode").querySelectorAll("button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === (saleMode ? "sale" : "purchase")));
+      b.disabled = false;
+    });
+    err($("res-err"), "");
+  }
+  $("res-mode").querySelectorAll("button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (b.getAttribute("aria-pressed") === "true" || !currentJob || !currentJob.item) return;
+      var item = JSON.parse(JSON.stringify(currentJob.item));
+      var before = state.mode;
+      item.mode = b.dataset.mode;
+      state.mode = item.mode;
+      haptic("light");
+      submit(item, b, $("res-err"), function () { state.mode = before; });
+    });
+  });
   function render(r) {
     r = r || {};
     if (r.clarify) { askClarify(r.clarify); haptic("warning"); return; }
@@ -1314,6 +1510,9 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("res-sale-tiles").style.opacity = (!saleMode && p.withheld) ? ".6" : "";
     $("res-rel").textContent = r.reliability ? "Надёжность: " + r.reliability : "";
     $("res-rel").classList.toggle("hidden", !r.reliability);
+    $("res-rel").classList.toggle("rel-high", r.reliability === "высокая");
+    $("res-rel").classList.toggle("rel-low", r.reliability === "низкая");
+    syncModeSwitch(saleMode);
     $("res-cash").textContent = sale.cash ? money(sale.cash) : "";
     $("res-inst").textContent = sale.installment ? money(sale.installment) : "";
     var flag = sale.basis || {};
@@ -1439,6 +1638,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("m-manage").classList.toggle("hidden", !f.manage);
     $("home-pair").classList.toggle("hidden", !f.sale && !f.history);
     $("home-ops").classList.toggle("hidden", !f.monitor && !f.manage);
+    $("home-ops-l").classList.toggle("hidden", !f.monitor && !f.manage);
     var hasDock = false;
     document.querySelectorAll("[data-dock]").forEach(function (b) {
       var available = !!f[b.dataset.dock];
