@@ -635,6 +635,13 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("condition-box").classList.toggle("hidden", state.mode === "sale" && state.condition === "new");
     document.querySelector('[data-group="condition"] [data-v="new"]').classList.toggle("hidden", state.mode === "sale" || tv);
     document.querySelector('[data-group="condition"] [data-v="fair"]').classList.toggle("hidden", tv);
+    // A condition this device type hides must not be sent unseen (phone "С дефектами" -> TV).
+    if (tv && (state.condition === "fair" || (state.condition === "new" && state.mode !== "sale"))) {
+      state.condition = "good";
+      document.querySelectorAll('[data-group="condition"] .opt').forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.v === state.condition));
+      });
+    }
     $("sim-box").classList.toggle("hidden", laptop || tablet || !simRelevant(text));
     // Samsung and others do not show battery health; the slider is for Apple phones only.
     $("battery-box").classList.toggle("hidden", laptop || tablet || state.condition === "new" || !isApple(text));
@@ -726,6 +733,8 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     already_running: "Предыдущая оценка ещё идёт. Подождите минуту.",
     rate_limited: "Слишком много оценок за час. Попробуйте позже.",
     query_required: "Введите модель.",
+    defect_required: "Отметьте, какой именно дефект: без этого бот цену не назовёт.",
+    job_timeout: "Оценка заняла слишком много времени и остановлена. Попробуйте ещё раз.",
     network: "Нет связи с ботом. Проверьте интернет или попробуйте позже.",
     timeout: "Бот не ответил вовремя. Попробуйте ещё раз.",
     missing_api: "Не задан адрес бота. Откройте приложение кнопкой из бота.",
@@ -777,9 +786,17 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (query.length < 2) { err($("form-err"), ERRORS.query_required); $("model").focus(); return; }
     if (!API) { err($("form-err"), "Не задан адрес бота. Откройте приложение кнопкой из бота."); return; }
     err($("form-err"), "");
+    // "С дефектами" needs the defect itself, as in the chat bot (audit 14.12.2026).
+    if (state.condition === "fair" && state.kind !== "tv") {
+      var marks = state.kind === "laptop" ? state.ldefects : state.defects;
+      if (!Object.keys(marks).some(function (k) { return marks[k] && (k !== "face_id" || isIphone(query)); })) {
+        err($("form-err"), ERRORS.defect_required); return;
+      }
+    }
     if (state.kind === "tv") {
       submit({
-        device_type: "tv", query: query, condition: state.condition === "new" ? "excellent" : state.condition,
+        // A new sealed TV goes as "new": the bot then says it needs an expert instead of pricing it as used.
+        device_type: "tv", query: query, condition: state.condition,
         no_stand: !!state.tvflags.no_stand, no_remote: !!state.tvflags.no_remote, no_box: !!state.tvflags.no_box,
         tv_defect: !!state.tvflags.tv_defect, mode: state.mode
       }, $("go"), $("form-err"));
@@ -809,18 +826,19 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     submit(item, $("go"), $("form-err"));
   });
 
-  function submit(item, button, errBox) {
+  function submit(item, button, errBox, onFail) {
     lastItem = item;
     button.disabled = true;
     api("/api/appraisals", { method: "POST", body: JSON.stringify({ init_data: initData, item: item }) }).then(function (data) {
       button.disabled = false;
-      if (!data.job_id) { err(errBox, ERRORS[data.error] || "Не удалось начать оценку."); haptic("error"); return; }
+      if (!data.job_id) { if (onFail) onFail(); err(errBox, ERRORS[data.error] || "Не удалось начать оценку."); haptic("error"); return; }
       var label = item.device_type === "tv" ? item.query : item.device_type === "laptop"
         ? [item.query, item.laptop_gpu === "integrated" ? "встроенная графика" : item.laptop_gpu.toUpperCase(),
            item.laptop_ram ? item.laptop_ram + " ГБ" : "", item.laptop_ssd ? "SSD " + storageText(item.laptop_ssd) : ""]
             .filter(Boolean).join(" · ")
         : item.query + " " + storageText(item.storage_gb);
-      currentJob = { id: data.job_id, ts: Date.now(), label: label, sub: describe(item), mode: item.mode };
+      // The item is kept so a variant question still works after the app is reopened.
+      currentJob = { id: data.job_id, ts: Date.now(), label: label, sub: describe(item), mode: item.mode, item: item };
       saveJob(currentJob);
       openJob(currentJob);
     });
@@ -843,11 +861,15 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       var b = document.createElement("button");
       b.type = "button"; b.className = "opt"; b.textContent = o.label || o.value;
       b.addEventListener("click", function () {
-        var item = JSON.parse(JSON.stringify(lastItem || {}));
+        var base = lastItem || (currentJob && currentJob.item);
+        if (!base || !base.query) { err($("wait-err"), "Начните оценку заново: вернитесь в меню и введите модель."); return; }
+        var item = JSON.parse(JSON.stringify(base));
         item.variant = { dimension: o.dimension, value: o.value, query: o.query };
         if (o.dimension === "sim_variant") item.sim_variant = o.value;
         if (o.value && o.value !== "base" && item.query.toLowerCase().indexOf(String(o.label).toLowerCase()) < 0) item.query += " " + o.label;
-        submit(item, b, $("wait-err"));
+        var all = box.querySelectorAll("button");
+        all.forEach(function (x) { x.disabled = true; });  // one answer only: no double start
+        submit(item, b, $("wait-err"), function () { all.forEach(function (x) { x.disabled = false; }); });
       });
       box.appendChild(b);
     });
@@ -957,8 +979,9 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       // Older bot without live stages: move through the steps by elapsed progress.
       renderSteps(data.live || (data.progress ? { stage: STEPS[Math.min(STEPS.length - 1, Math.floor(data.progress * STEPS.length))][0] } : null));
       if (data.status === "done") { clearInterval(tipTimer); render(data.result); haptic("success"); return; }
-      if (data._status === 404) { saveJob(null); err($("wait-err"), "Эта оценка уже недоступна. Начните новую."); return; }
+      if (data._status === 404) { clearInterval(tipTimer); saveJob(null); err($("wait-err"), "Эта оценка уже недоступна. Начните новую."); return; }
       if (data.status === "error" || data.error) {
+        clearInterval(tipTimer);
         saveJob(null);
         err($("wait-err"), ERRORS[data.error] || "Оценка не получилась. Вернитесь в меню и повторите запрос.");
         haptic("error"); return;
@@ -1110,8 +1133,9 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
       block.used ? "в расчёте: " + block.used : "", issue].filter(Boolean).join(" · ");
     if (note.textContent) title.appendChild(note);
     summary.appendChild(glyph(icon)); summary.appendChild(title);
+    // TV Kaspi rows carry "price", not "national_price"; the block's median is the analog.
     var center = ceiling && ceiling.kaspi_ceiling ||
-      (block.source === "kaspi" ? (rows[0] || {}).national_price : block.median || block.min);
+      (block.source === "kaspi" ? (rows[0] || {}).national_price || block.median || block.min : block.median || block.min);
     if (center && block.source !== "owner_price_history" && block.source !== "own_sales") {
       var amount = document.createElement("span"); amount.className = "src-value";
       amount.textContent = money(center); summary.appendChild(amount);
@@ -1131,6 +1155,15 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("res-margin-box").classList.toggle("hidden", !allowed);
     $("res-margin").textContent = allowed ? money(displayedMargin.min) +
       (displayedMargin.max && displayedMargin.max !== displayedMargin.min ? " – " + money(displayedMargin.max) : "") : "";
+  }
+  // Why the purchase is withheld: the bot's own words, or a plain text for its codes (audit 14.12.2026).
+  var PURCHASE_REASONS = {
+    safe_purchase_range_unavailable: "Закуп бот не показывает: при такой цене продажи не остаётся безопасной маржи. Цены продажи ниже — только справочно, решение за экспертом.",
+    missing_cash_sale: "Закуп бот не показывает: нет цены продажи, от которой его считать."
+  };
+  function purchaseReason(code) {
+    code = String(code || "");
+    return /[а-яё]/i.test(code) ? code : PURCHASE_REASONS[code] || "";
   }
   function render(r) {
     r = r || {};
@@ -1163,7 +1196,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     $("res-max").textContent = showMaximum ? money(p.maximum) : "";
     $("res-withheld").classList.toggle("hidden", saleMode ? !!sale.cash || !!sale.installment : !p.withheld);
     if (saleMode) $("res-withheld").textContent = sale.reason || "Недостаточно данных для цены продажи.";
-    else $("res-withheld").textContent = sale.reason || "Закуп бот не показывает: подходящих объявлений слишком мало, чтобы назвать сумму уверенно. Цены продажи ниже — только справочно.";
+    else $("res-withheld").textContent = purchaseReason(p.reason) || sale.reason || "Закуп бот не показывает: подходящих объявлений слишком мало, чтобы назвать сумму уверенно. Цены продажи ниже — только справочно.";
     $("res-sale-tiles").classList.toggle("hidden", !sale.cash && !sale.installment);
     $("res-cash-box").classList.toggle("hidden", !sale.cash);
     $("res-inst-box").classList.toggle("hidden", !sale.installment);
@@ -1195,8 +1228,9 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     var blocks = r.source_blocks || [];
     var hasKaspiBlock = blocks.some(function (block) { return block.source === "kaspi"; });
     if (sale.basis) {
-      if (sale.basis.label) line("Основа цены", sale.basis.label, sale.basis.count + " поз.");
+      if (sale.basis.label) line("Основа цены", sale.basis.label, sale.basis.count != null ? sale.basis.count + " поз." : "");
       if (sale.basis.condition_note) line("Сопоставимость", sale.basis.condition_note, "");
+      if (sale.basis.note) line("Проверка", sale.basis.note, "");
       if (sale.basis.kaspi_ceiling && !hasKaspiBlock) line("Kaspi — только потолок", sale.basis.kaspi_ceiling_applied ? "Ограничил итог" : "Проверен, не применялся", money(sale.basis.kaspi_ceiling));
     }
     (r.sources || []).forEach(function (s) {
@@ -1208,8 +1242,11 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
     if (blocks.length) {
       var bySource = new Map(blocks.map(function (block) { return [block.source,block]; }));
       sourceCards.forEach(function (card) {
-        var capCard = card[0] === "kaspi";
-        renderSourceCard(basis,capCard ? "Kaspi — только потолок" : card[1],card[2],
+        // For a TV, Kaspi's new analog IS the price basis, not a ceiling.
+        var tvAnalog = card[0] === "kaspi" && ((bySource.get("kaspi") || {}).label === "Kaspi: новый аналог" ||
+                                               !!(sale.basis || {}).kaspi_analog);
+        var capCard = card[0] === "kaspi" && !tvAnalog;
+        renderSourceCard(basis,capCard ? "Kaspi — только потолок" : tvAnalog ? "Kaspi — новый аналог" : card[1],card[2],
           bySource.get(card[0]),capCard ? sale.basis : null);
         bySource.delete(card[0]);
       });
