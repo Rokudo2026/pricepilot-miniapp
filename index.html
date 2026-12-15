@@ -98,6 +98,17 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 :is(#form,#wait,#device)>main{padding-bottom:calc(var(--dock) + 90px + env(safe-area-inset-bottom))}
 .sub,.label,.basis .s,.hrow .s,.tile .k,.menu .d,.tip{color:var(--muted)}
 .label{font-size:12px;font-weight:700}
+.guide-video{padding:14px 16px;display:grid;gap:8px}
+.guide-video video{width:min(100%,300px);justify-self:center;aspect-ratio:390/844;border-radius:12px;border:1px solid var(--line);background:#000}
+.guide{display:grid;gap:8px}
+.guide details{padding:0;overflow:hidden}
+.guide summary{padding:14px 16px;font-size:15px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"›";color:var(--muted);transition:transform .2s}
+.guide details[open] summary::after{transform:rotate(90deg)}
+.g-body{padding:0 16px 14px;font-size:15px;line-height:1.55}
+.g-body p{margin:0 0 12px}
+.g-body img{display:block;width:min(78%,300px);height:auto;margin:0 auto 14px;border-radius:12px;border:1px solid var(--line)}
 .card,.tile,.menu,.input,.opt,.btn,.strip,.err{border-radius:8px}
 .card,.tile,.menu,.opt,.input,.btn.ghost,.footer{background:var(--panel);border-color:var(--line);color:var(--ink)}
 .input{gap:9px;min-height:50px}
@@ -506,6 +517,12 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <section id="help" class="screen" aria-labelledby="help-title">
 <header><h1 id="help-title">Помощь</h1></header>
 <main>
+<div class="card guide-video">
+<span class="label">Видео: Price Pilot за 1 минуту</span>
+<video id="help-video" controls playsinline preload="none" poster="guide/poster.jpg" src="guide/guide.webm"></video>
+<div class="sub">Без звука, с подписями к каждому шагу.</div>
+</div>
+<span class="label">Коротко</span>
 <div class="card" style="padding:16px;font-size:15px;line-height:1.55">
 <b>Оценить закуп</b> — сколько дать клиенту: «На время» (залог) и «На продажу» (скупка). Ниже — на чём основана цена: наши продажи, история цен, OLX, Telegram-каналы; Kaspi — только потолок.<br><br>
 <b>Выставить цену</b> — цена продажи наличными и в рассрочку. Рассрочка не выше Kaspi.<br><br>
@@ -518,6 +535,51 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
 <b>Новый расчёт</b> очищает форму: модель, дефекты и коробку от прошлого клиента.<br><br>
 <b>Если рынок подтверждён частично</b> — откройте объявления внизу результата и проверьте аналоги.<br><br>
 <b>Если бот не показал закуп</b> — данных мало, нужна оценка эксперта.
+</div>
+<span class="label">Подробное руководство</span>
+<div class="guide" id="help-guide">
+<details class="card"><summary>1. Начало дня: филиал и главный экран</summary><div class="g-body">
+<p>Откройте чат с ботом Price Pilot и нажмите кнопку приложения. Утром выберите свой филиал — он запомнится до конца дня, сменить можно кнопкой «Сменить» на главном экране.</p>
+<img loading="lazy" src="guide/01_branch.jpg" alt="Выбор филиала"><img loading="lazy" src="guide/02_home.jpg" alt="Главный экран">
+<p><b>Оценка закупа</b> — сколько дать клиенту. <b>Выставить цену</b> — цена продажи. <b>Мои расчёты</b> — прошлые оценки. <b>Проверка устройства</b> — по IMEI и серийному номеру.</p>
+</div></details>
+<details class="card"><summary>2. Оценка закупа: заполняем форму</summary><div class="g-body">
+<p>Модель пишите коротко, как на коробке: «iPhone 15», «Samsung S25 Ultra». Память и SIM — кнопками; для iPhone 14 и новее «Только eSIM» стоит дешевле.</p>
+<img loading="lazy" src="guide/03_form_top.jpg" alt="Форма: модель, память, SIM">
+<p>Состояние: «Отличное» — только едва заметные микроцарапины, «Хорошее» — царапины видны при обычном осмотре. Для iPhone укажите процент АКБ. «С коробкой» — если коробка есть.</p>
+<img loading="lazy" src="guide/04_form_bottom.jpg" alt="Форма: состояние и аккумулятор">
+<p>Есть дефект — выберите «С дефектами» и обязательно отметьте, какой именно, иначе бот цену не назовёт.</p>
+<img loading="lazy" src="guide/05_form_defects.jpg" alt="Отметка дефекта">
+<p>Ноутбук: процессор («i5 12450H») или «MacBook Air M2», видеокарта (пусто — встроенная), память и SSD. Телевизор: модель с наклейки сзади.</p>
+<img loading="lazy" src="guide/14_form_laptop.jpg" alt="Форма для ноутбука">
+</div></details>
+<details class="card"><summary>3. Бот считает</summary><div class="g-body">
+<p>Обычно до двух минут. Видно, какие источники уже ответили. Можно выйти в меню — результат сохранится на 30 минут, его откроет полоска «Последняя оценка». Если бот спросит вариант модели (S24 или S24 Ultra) — нажмите нужный.</p>
+<img loading="lazy" src="guide/06_wait.jpg" alt="Идёт оценка">
+</div></details>
+<details class="card"><summary>4. Результат</summary><div class="g-body">
+<p><b>На время</b> — сумма для залога, <b>На продажу</b> — для скупки. Ниже — за сколько магазин потом продаст: наличными и в рассрочку. «Надёжность» — сколько и насколько свежих данных нашёл бот.</p>
+<img loading="lazy" src="guide/07_result_top.jpg" alt="Результат оценки закупа">
+<p>После разговора с клиентом отметьте «Чем закончилось»: Сдал, Не сдал или Думает. Два нажатия — и бот считает точнее.</p>
+</div></details>
+<details class="card"><summary>5. На чём основана цена</summary><div class="g-body">
+<p>Каждая карточка — один источник: наши продажи, История цен, OLX (комиссионки и частники), Telegram. Kaspi — только потолок: цену не создаёт, лишь не даёт ей подняться выше.</p>
+<img loading="lazy" src="guide/09_result_sources.jpg" alt="Источники цены">
+<p>Нажмите на карточку — откроются объявления. «В расчёте» — бот на него опирался; жёлтая пометка объясняет, почему объявление не вошло. Стрелка справа открывает объявление.</p>
+<img loading="lazy" src="guide/10_result_source_open.jpg" alt="Объявления в карточке">
+</div></details>
+<details class="card"><summary>6. Цена продажи</summary><div class="g-body">
+<p>Переключатель «Выставить цену» вверху результата показывает цену продажи того же устройства без новой оценки. Рассрочка не выше Kaspi.</p>
+<img loading="lazy" src="guide/11_result_sale.jpg" alt="Цена продажи">
+</div></details>
+<details class="card"><summary>7. Бот не назвал цену</summary><div class="g-body">
+<p>Данных мало — бот честно не называет сумму, решение за экспертом. Прокрутите вниз: всё найденное он всё равно показывает — цену Kaspi как верхний ориентир и объявления OLX. Проверьте, правильно ли заполнена форма.</p>
+<img loading="lazy" src="guide/12_refusal.jpg" alt="Бот не назвал цену">
+</div></details>
+<details class="card"><summary>8. История оценок</summary><div class="g-body">
+<p>Все ваши прошлые оценки с поиском по модели. Под оценкой закупа виден её итог; оценку «Без итога» можно открыть и отметить в любой момент.</p>
+<img loading="lazy" src="guide/13_history.jpg" alt="История оценок">
+</div></details>
 </div>
 </main>
 </section>
@@ -1015,6 +1077,7 @@ body[data-view="manage"] .mbtns .btn[data-access-revoke]{background:var(--error-
   }
   function show(id) {
     screenNow = id;
+    if (id !== "help") { try { $("help-video").pause(); } catch (e) {} }
     if (id !== "wait") clearInterval(tipTimer);  // tips run only while the wait screen is open
     if (id === "form") syncFormDevice();
     ["home", "branch", "branches", "history", "device", "monitor", "settings", "help", "form", "wait", "result"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
